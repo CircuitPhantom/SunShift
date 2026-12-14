@@ -14,8 +14,9 @@ Türkiye'de akşam saatlerinde fosil yakıtlı üretim öğleye göre artıyor. 
 2. SunShift 17.00–21.00 enerjisinden batarya kapasitesi (kWh) ve gücü (kW) hesaplar.
 3. Gerçek şebeke verisiyle CO₂e etkisini ve girilen fiyatlarla geri ödeme süresini gösterir.
 4. **Batarya kurulmazsa ne olur?** Akşam açığını kapatan fosil santrallerin (doğal gaz, ithal kömür, linyit…) yıllık CO₂e salımını, yakılan yakıtın santralde ısı olarak kaybolan kısmını ve boşa giden güneş fazlasını bataryalı senaryoyla grafikte karşılaştırır.
-5. **Yapay zekâ tahmini:** Gerçek veri 16.10.2026'da bitiyor. Uygulama açılırken eğitilen bir makine öğrenmesi modeli (scikit-learn Ridge regresyon) 2026'nın kalanını ve 2027–2030'u saatlik olarak tahmin eder; yağış senaryosu (kurak / normal / yağışlı) seçilebilir.
-6. Batarya salımı artıracaksa bunu açıkça söyler.
+5. **Maliyet ve kazanç:** Yatırım, ilk yıl kazancı, batarya ömrü ve yıllık kapasite kaybıyla birikimli kazanç, geri ödeme yılı ve ton CO₂e azaltmanın maliyeti. Sonuç özeti CSV olarak indirilebilir.
+6. **Yapay zekâ tahmini:** Gerçek veri 16.10.2026'da bitiyor. Uygulama açılırken eğitilen bir makine öğrenmesi modeli (scikit-learn Ridge regresyon) 2026'nın kalanını ve 2027–2035'i saatlik olarak tahmin eder. Seçilebilen senaryolar: güneş ve rüzgâr büyümesi (bugünkü eğilim / resmî 2035 hedefi: 120 GW) ve yağış (kurak / normal / yağışlı). Kurumun bataryasız ve bataryalı yıllık CO₂e'si 2035'e kadar karşılaştırılır.
+7. Batarya salımı artıracaksa bunu açıkça söyler.
 
 Formül: `Kapasite = akşam enerjisi × karşılama oranı / (DoD × √verim)`
 
@@ -36,7 +37,8 @@ timestamp,kwh
 1. **Akşam–öğle fosil farkı hızla büyüyor:** 2018'de 0,2 GW, 2023'te 2,5 GW, 2025'te 6,0 GW.
 2. **Lisanssız çatı güneşi veride gizli:** Tüketim ile lisanslı üretim arasındaki fark, 2025'te öğlen 11,1 GW'a ulaşan bir güneş eğrisi. Bu hesaba katılınca 2021'den beri her ay öğle elektriği akşamdan temiz.
 3. **Şebekeden şarj ancak 2025'te işe yaramaya başladı:** Ortalama karışımla 2023'te batarya kayıpları kazancı siliyordu (örnek okulda yılda +0,35 ton); 2025'te yılda 0,57 ton azaltıyor. Akşam açığını fosil santrallerin kapattığı varsayımında ise şebekeden şarj hâlâ salımı artırıyor. En güvenli kazanç, boşa gidecek güneş fazlasıyla şarjda.
-4. **Model trendin süreceğini öngörüyor:** Normal yağışlı bir yılda 2030'da öğle 194, akşam 405 gCO₂e/kWh. Bu bir tahmindir; yağış ve politika değişirse sonuç değişir.
+4. **Model kör noktanın derinleşeceğini öngörüyor:** Normal yağışlı bir yılda 2035'te öğle 103 (resmî hedefle 51), akşam 403 (resmî hedefle 331) gCO₂e/kWh. Bu bir tahmindir; yağış ve politika değişirse sonuç değişir.
+5. **Maliyet:** Örnek okulda (134 kWh, 15.000 TL/kWh, 5 TL/kWh puant, 250 gün) yatırım 2,0 milyon TL, ilk yıl kazancı 142.500 TL. %2 yıllık kapasite kaybıyla 15 yılda kendini tam ödemiyor (−0,14 milyon TL); bu, ton CO₂e başına yaklaşık 600 TL maliyet demek.
 
 Ayrıntı: [veri analizi](docs/analiz.md).
 
@@ -78,7 +80,7 @@ Ayrıntı: [YZ Kullanım Beyanı](docs/yz_kullanim_beyani.md), [Prompt Book](doc
 - Lisanssız güneş doğrudan ölçülmez; tüketim ile lisanslı üretim farkından tahmin edilir. 2018–2020 tüketim serisi lisanssız üretimi içermediği için o yıllarda görünmez.
 - Emisyon hesabı ortalama faktörlerle yapılır. "Yalnız fosil santraller" seçeneği, akşam açığının o saatin fosil karışımıyla kapandığını varsayan basit bir yaklaşımdır; gerçek marjinal santral analizi değildir.
 - Santral verimleri (doğal gaz %52, ithal kömür %39, linyit %33) tipik değerlerdir, ölçüm değildir.
-- Gerçek veri 16.10.2026'da bitiyor; sonrası tahmindir. Model yağışı, bayramları, ekonomik şokları ve yeni santral kararlarını bilemez. 2026'nın çok yağışlı geçmesi yüzünden sınamada 2026 akşam–öğle farkını 4,2 yerine 8,4 GW tahmin etti.
+- Gerçek veri 16.10.2026'da bitiyor; sonrası tahmindir. Resmî hedef senaryosu, 120 GW'ın güneş/rüzgâr dağılımının bugünkü oranla aynı kalacağını varsayar; Akkuyu nükleer santrali ve yeni depolama yatırımları modelde yoktur. Öğlen fazlası (kısıntı/ihracat) modellenmez. Model yağışı, bayramları, ekonomik şokları ve yeni santral kararlarını bilemez. 2026'nın çok yağışlı geçmesi yüzünden sınamada 2026 akşam–öğle farkını 4,2 yerine 8,4 GW tahmin etti.
 - Tarife ve batarya fiyatları varsayımdır; PV yatırım maliyeti ve batarya yaşlanması hesaba katılmaz.
 - Örnek tüketim profili sentetiktir, gerçek ölçüm değildir.
 - Gelecek: EPİAŞ API ile otomatik güncelleme, sıcaklık ve yağış verisiyle tahmin, PV boyutlandırma.

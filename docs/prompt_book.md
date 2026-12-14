@@ -13,6 +13,7 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
 | 7 | Claude Code (Sonnet 5.5) | Prompt Book ve commit öncesi kontrol |
 | 8 | Claude Code (Opus 5.5) | İnceleme, "batarya kurulmazsa" senaryosu, tasarım |
 | 9 | Claude Code (Opus 5.5) | Güncel veri ve yapay zekâ tahmin modeli |
+| 10 | Claude Code (Opus 5.5) | Maliyet, yeni menü, 2035'e uzatma |
 
 ## 1. Fikir araştırması
 - **Araç:** Google Gemini (ek olarak şartname PDF'i ve hackathon MCP dosyası verildi)
@@ -121,4 +122,23 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
   - Model 2025 öncesiyle eğitilip 2025–2026 tahmin edildi: fosil üretimde hata %19,4 (naif yöntem %24,8). 2026'da yağış yüzünden büyük sapma oldu; bu, uygulamada ve analizde açıkça yazıldı ve yağış senaryosu seçeneği bu yüzden eklendi.
   - **Önceki bulgu düzeltildi:** Lisanssız güneş eklenince "öğle elektriği akşamdan kirli" sonucu tersine döndü. Şebekeden şarjın salımı ancak 2025'te azalttığı görüldü; README, analiz ve sunum taslağı buna göre değiştirildi.
   - 2 yeni test eklendi (tahminde arz = talep, model naif yöntemden iyi), 12 testin tamamı geçti.
+
+## 10. Maliyet ve kazanç, yeni menü, tahmini 2035'e uzatma
+- **Araç:** Claude Code (Claude Opus 5.5) + web araması
+- **Amaç:** Eksikleri tamamlamak, menüyü anlaşılır yapmak, tahmini uzatmak, maliyet kazancını ve bataryalı karşılaştırmayı göstermek
+- **Prompt:**
+
+> Önemli olduğunu düşündüğün eksiklikleri ve yeni özellikleri ekle. Sol menüyü daha kullanışlı bir tasarımla değiştir ve uygulamadaki bütün seçenekleri daha anlaşılır yap. Tahmin edilen yılları uzatabilirsen birkaç yıl daha uzat, gerekirse ekstra güvenilir veri kullan. Bir de hesaplanan maliyet nerede yazıyor? Uygulamaya maliyet kazancını da ekle ve "Önümüzdeki yıllar: yapay zekâ tahmini" kısmındaki grafiklerde bataryalı hâli de karşılaştır.
+
+- **Çıktı özeti:**
+  - Önceki sürümde maliyet yalnızca geri ödeme süresi olarak vardı; toplam yatırım ve kazanç yazmıyordu. Yeni "Maliyet ve kazanç" bölümü: yatırım, ilk yıl kazancı, birikimli kazanç grafiği (batarya ömrü ve yıllık kapasite kaybı dahil), geri ödeme yılı, ton CO₂e azaltmanın maliyeti, sonuç özetini CSV indirme.
+  - Sol menü dört soruya bölündü (Hangi dönem? / Batarya / Fiyatlar / Hesap yöntemi). Az seçenekli sorular düğme grubu oldu, teknik ayarlar açılır bölüme taşındı, her seçeneğe sade açıklama eklendi. Şebekeden şarj seçilmezse gündüz fiyatı sorulmuyor.
+  - Tahmin 2035'e uzatıldı. Ek güvenilir veri olarak Enerji Bakanlığı'nın 2035 hedefi (120 GW güneş + rüzgâr) ve Mart 2026 kurulu gücü (AA) kullanıldı; "Resmî 2035 hedefi" senaryosu eklendi.
+  - Tahmin bölümüne bataryalı karşılaştırma eklendi: akşamın her kWh'inin karbonu bataryalı ve bataryasız, kurumun yıllık CO₂e'si yan yana çubuklarla 2018–2035.
+  - Örnek CSV indirme düğmesi eklendi.
+- **Doğrulama / değişiklik:**
+  - 2 yeni test eklendi (nakit akışı, resmî hedef senaryosunda daha fazla yenilenebilir ve daha az fosil), 14 testin tamamı geçti.
+  - Uygulama farklı yıl ve senaryolarla tarayıcıda açılıp ekran görüntüsüyle kontrol edildi; kesilen metrik değerleri ve üst üste binen etiketler düzeltildi.
+  - Kontrol sırasında bir yöntem sınırı fark edildi: "yalnız fosil" varsayımı, öğlen fosil üretimi sıfıra yaklaşınca karamsar kalıyor. Bu, uygulamada grafiğin altına ve analize yazıldı.
+  - 120 GW'ın güneş/rüzgâr dağılımı resmî kaynakta bulunamadı; bugünkü oranın süreceği varsayıldı ve belgelere yazıldı.
 

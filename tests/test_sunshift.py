@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from sunshift.battery import (ROOFTOP_PV_EF, average_use, daily_co2_saving_kg, daily_evening_load,
-                              payback_years, read_load, size_battery)
+                              annual_saving_tl, cash_flow, payback_years, read_load, size_battery)
 from sunshift.grid import (EVENING_HOURS, FOSSIL, MIDDAY_HOURS, fossil_gap_by_year, hourly_profile,
                            load_grid, mix_intensity, window_intensity, window_mix)
 from sunshift.forecast import backtest, extend, train
@@ -108,3 +108,23 @@ def test_forecast_extends_and_balances():
 def test_model_beats_naive_on_fossil():
     hourly, windows = backtest(load_grid())
     assert hourly.loc["Fosil üretim", "Model hatası (%)"] < hourly.loc["Fosil üretim", "Naif hata (%)"]
+
+
+def test_cash_flow():
+    b = size_battery(100, 30)
+    cf = cash_flow(b, 5, 0, 15000, 250, life_years=10, fade=0.0)
+    assert cf.cash.iloc[0] == pytest.approx(-b.nominal_kwh * 15000)
+    assert cf.cash.iloc[1] == pytest.approx(annual_saving_tl(b, 5, 0, 250))
+    assert cf.cumulative.iloc[-1] == pytest.approx(cf.cash.sum())
+    faded = cash_flow(b, 5, 0, 15000, 250, life_years=10, fade=0.02)
+    assert faded.cumulative.iloc[-1] < cf.cumulative.iloc[-1]
+
+
+def test_target_growth_scenario_has_more_renewables():
+    df = load_grid()
+    m = train(df)
+    trend = extend(df, m, 2035)
+    target = extend(df, m, 2035, growth="target")
+    t35, g35 = trend[trend.year == 2035], target[target.year == 2035]
+    assert g35.wind.mean() > t35.wind.mean()
+    assert g35.fossil_MWh.sum() < t35.fossil_MWh.sum()

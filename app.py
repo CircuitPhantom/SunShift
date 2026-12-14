@@ -2,8 +2,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from sunshift.battery import (ROOFTOP_PV_EF, average_use, daily_co2_saving_kg, daily_evening_load,
-                              payback_years, read_load, size_battery)
+from sunshift.battery import (ROOFTOP_PV_EF, annual_saving_tl, average_use, cash_flow,
+                              daily_co2_saving_kg, daily_evening_load, payback_years, read_load,
+                              size_battery)
 from sunshift.forecast import backtest, extend, train
 from sunshift.grid import (EVENING_HOURS, MIDDAY_HOURS, fossil_gap_by_year, hourly_profile,
                            load_grid, mix_intensity, window_intensity, window_mix)
@@ -52,9 +53,10 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem) !important; }
 </style>""")
 
 
-FORECAST_TO = 2030
+FORECAST_TO = 2035
 # Barajlı hidro, yağışa bağlıdır ve tahmin edilemez: kullanıcı senaryo seçer.
-HYDRO = {"Normal yıl": 1.0, "Kurak yıl (2025 gibi)": 0.8, "Yağışlı yıl (2026 gibi)": 1.5}
+HYDRO = {"Kurak": 0.8, "Normal": 1.0, "Yağışlı": 1.5}
+GROWTH = {"Bugünkü eğilim": "trend", "Resmî 2035 hedefi": "target"}
 
 
 @st.cache_data
@@ -68,13 +70,13 @@ def grid_model():
 
 
 @st.cache_data
-def grid(hydro: float):
-    return extend(real_grid(), grid_model(), FORECAST_TO, hydro)
+def grid(hydro: float, growth: str):
+    return extend(real_grid(), grid_model(), FORECAST_TO, hydro, growth)
 
 
 @st.cache_data
-def profile_for(year: int, months: tuple[int, ...], hydro: float):
-    return hourly_profile(grid(hydro), year, list(months))
+def profile_for(year: int, months: tuple[int, ...], hydro: float, growth: str):
+    return hourly_profile(grid(hydro, growth), year, list(months))
 
 
 @st.cache_data
@@ -83,12 +85,16 @@ def model_check():
 
 
 @st.cache_data
-def yearly_windows(hydro: float) -> pd.DataFrame:
+def yearly_windows(hydro: float, growth: str) -> pd.DataFrame:
+    """Yıl bazında akşam/öğle karbon yoğunluğu; ortalama karışım ve yalnız fosil."""
     rows = []
     for y in range(2018, FORECAST_TO + 1):
-        p = profile_for(y, tuple(range(1, 13)), hydro)
-        rows.append({"year": y, "eve": window_intensity(p, EVENING_HOURS),
-                     "mid": window_intensity(p, MIDDAY_HOURS)})
+        p = profile_for(y, tuple(range(1, 13)), hydro, growth)
+        rows.append({"year": y,
+                     "eve": window_intensity(p, EVENING_HOURS),
+                     "mid": window_intensity(p, MIDDAY_HOURS),
+                     "eve_f": window_intensity(p, EVENING_HOURS, True),
+                     "mid_f": window_intensity(p, MIDDAY_HOURS, True)})
     return pd.DataFrame(rows).set_index("year")
 
 
@@ -154,44 +160,82 @@ def year_label(y: int) -> str:
     return str(y)
 
 
+def choice(label: str, options: list[str], default: str, help: str) -> str:
+    """Az seçenekli sorular için düğme grubu; seçim kaldırılırsa varsayılana döner."""
+    return st.segmented_control(label, options, default=default, help=help) or default
+
+
 with st.sidebar:
-    st.header("Şebeke verisi")
-    year = st.selectbox("Yıl", list(range(FORECAST_TO, 2017, -1)), format_func=year_label,
-                        index=FORECAST_TO - last_real.year + 1)
-    month_name = st.selectbox("Ay", ["Tüm yıl"] + MONTHS)
+    st.subheader("Hangi dönem?")
+    year = st.selectbox(
+        "Yıl", list(range(FORECAST_TO, 2017, -1)), format_func=year_label,
+        index=FORECAST_TO - last_real.year + 1,
+        help=f"2018–{last_real.year - 1} gerçek EPİAŞ verisi. {last_real.year} yılının "
+             f"{last_real.day} {MONTHS[last_real.month - 1]} sonrası ve "
+             f"{last_real.year + 1}–{FORECAST_TO} yapay zekâ tahmini.")
+    month_name = st.selectbox("Ay", ["Tüm yıl"] + MONTHS,
+                              help="Tek bir ay seçerseniz o ayın ortalama günü kullanılır. "
+                                   "Mevsim farkını görmek için Ocak ile Temmuz'u karşılaştırın.")
     months = tuple(range(1, 13)) if month_name == "Tüm yıl" else (MONTHS.index(month_name) + 1,)
-    hydro = 1.0
+    growth, hydro = "trend", 1.0
     if year >= last_real.year:
-        hydro = HYDRO[st.radio(
-            "Tahmin edilen aylar için yağış senaryosu", list(HYDRO),
-            help="Barajlı hidro üretimi yağışa bağlıdır ve önceden bilinemez. Yağışlı yılda "
-                 "hidro artar, fosil üretim azalır.")]
-    gap_method = st.radio(
-        "Akşam açığını hangi santraller kapatıyor?",
-        ["Yalnız fosil santraller", "Şebekenin ortalama karışımı"],
-        help="Talep artınca devreye giren santral çoğunlukla fosildir; bu bir VARSAYIMDIR. "
-             "Ortalama karışım rüzgâr ve hidroyu da içerir, daha iyimser sonuç verir. "
-             "Seçim öğle şarjına da aynı şekilde uygulanır.")
-    fossil_only = gap_method.startswith("Yalnız")
+        growth = GROWTH[choice(
+            "Güneş ve rüzgâr nasıl büyüyecek?", list(GROWTH), "Bugünkü eğilim",
+            "Bugünkü eğilim: 2021–2026 büyüme hızı sürer. Resmî 2035 hedefi: güneş + rüzgâr "
+            "kurulu gücü Mart 2026'daki 41 GW'tan 2035'te 120 GW'a doğrusal çıkar "
+            "(Enerji ve Tabii Kaynaklar Bakanlığı).")]
+        hydro = HYDRO[choice(
+            "Yağış nasıl geçecek?", list(HYDRO), "Normal",
+            "Baraj üretimi yağışa bağlıdır ve önceden bilinemez. Kurak: 2025 gibi, "
+            "Yağışlı: 2026 gibi. Yağışlı yılda hidro artar, fosil üretim azalır.")]
 
-    st.header("Batarya")
-    coverage = st.slider("Akşam tüketiminin bataryadan karşılanan payı (%)", 10, 100, 100, 5) / 100
-    dod = st.slider("Kullanılabilir derinlik, DoD (%)", 50, 100, 90) / 100
-    rte = st.slider("Gidiş-dönüş verimi (%)", 70, 98, 90) / 100
-    source = st.radio("Batarya neyle şarj olacak?",
-                      ["Çatı GES'in boşa gidecek fazlası", "Şebeke (öğle saatleri)"])
-    from_grid = source.startswith("Şebeke")
+    st.subheader("Batarya")
+    source = choice("Batarya neyle dolacak?", ["Çatı güneşi", "Şebeke"], "Çatı güneşi",
+                    "Çatı güneşi: panellerin öğlen ürettiği, kullanılamayıp boşa gidecek fazla. "
+                    "Şebeke: öğlen 11.00–15.00 arasında şebekeden çekilen elektrik.")
+    from_grid = source == "Şebeke"
+    coverage = st.slider("Akşam tüketiminin ne kadarı bataryadan gelsin?", 10, 100, 100, 5,
+                         format="%d%%",
+                         help="%100: 17.00–21.00 tüketiminin tamamı. Daha düşük bir oran daha "
+                              "küçük ve ucuz bir batarya demektir.") / 100
+    with st.expander("Teknik ayarlar"):
+        dod = st.slider("Kapasitenin kullanılabilen kısmı", 50, 100, 90, format="%d%%",
+                        help="Deşarj derinliği (DoD). Lityum bataryalar ömrü uzasın diye "
+                             "tamamen boşaltılmaz; tipik değer %90.") / 100
+        rte = st.slider("Depolanan 100 kWh'ten geri alınan", 70, 98, 90, format="%d kWh",
+                        help="Gidiş-dönüş verimi. Şarj ve deşarjda ısı olarak kaybolan enerjiyi "
+                             "gösterir; lityum bataryalarda tipik değer 85–92.") / 100
+        life = st.slider("Batarya ömrü", 5, 25, 15, format="%d yıl",
+                         help="Lityum demir fosfat bataryalar için tipik ömür 10–20 yıldır.")
+        fade = st.slider("Yıllık kapasite kaybı", 0.0, 5.0, 2.0, 0.5, format="%.1f%%",
+                         help="Batarya her yıl biraz kapasite kaybeder; kazanç da o kadar azalır.") / 100
 
-    st.header("Maliyet")
-    st.caption("Varsayılan değerler örnektir. Kendi faturanızdaki ve aldığınız teklifteki "
-               "değerleri girin.")
-    peak_price = st.number_input("Puant tarife (TL/kWh)", 0.0, value=5.0, step=0.1)
-    day_price = st.number_input("Gündüz tarife (TL/kWh)", 0.0, value=3.5, step=0.1)
-    cost = st.number_input("Kurulu batarya maliyeti (TL/kWh)", 0.0, value=15000.0, step=500.0)
-    days = int(st.number_input("Yılda kullanım günü", 1, 365, 250))
+    st.subheader("Fiyatlar")
+    st.caption("Kendi faturanızdaki ve aldığınız teklifteki değerleri girin. Varsayılanlar "
+               "yalnızca örnektir.")
+    peak_price = st.number_input("Akşam elektrik fiyatı (TL/kWh)", 0.0, value=5.0, step=0.1,
+                                 help="Çok zamanlı tarifede puant (17.00–22.00) birim fiyatı.")
+    day_price = 0.0
+    if from_grid:
+        day_price = st.number_input("Gündüz elektrik fiyatı (TL/kWh)", 0.0, value=3.5, step=0.1,
+                                    help="Bataryayı öğlen doldururken ödenen fiyat.")
+    cost = st.number_input("Batarya fiyatı, kurulum dahil (TL/kWh)", 0.0, value=15000.0,
+                           step=500.0, help="Teklifteki toplam tutarın kWh kapasiteye bölümü.")
+    days = int(st.number_input("Batarya yılda kaç gün kullanılacak?", 1, 365, 250,
+                               help="Okullar için hafta içi ve tatiller çıkınca yaklaşık "
+                                    "180–250 gün."))
 
-df = grid(hydro)
-profile = profile_for(year, months, hydro)
+    with st.expander("Hesap yöntemi"):
+        gap_method = st.radio(
+            "Akşam açığını hangi santraller kapatıyor?",
+            ["Yalnız fosil santraller", "Şebekenin ortalama karışımı"],
+            help="Talep artınca devreye giren santral çoğunlukla fosildir; bu bir varsayımdır. "
+                 "Ortalama karışım rüzgâr, hidro ve güneşi de içerir, daha iyimser sonuç verir. "
+                 "Seçim öğle şarjına da aynı şekilde uygulanır.")
+        fossil_only = gap_method.startswith("Yalnız")
+
+df = grid(hydro, growth)
+profile = profile_for(year, months, hydro, growth)
 period = f"{year}" if month_name == "Tüm yıl" else f"{month_name} {year}"
 sel = df[(df.year == year) & df.month.isin(months)]
 forecast_share = float(sel.is_forecast.mean())
@@ -214,13 +258,19 @@ if forecast_share > 0:
     real_until = f"{last_real.day} {MONTHS[last_real.month - 1]} {last_real.year}"
     kind = ("tamamen" if forecast_share == 1 else f"%{tr(forecast_share * 100)}'i")
     st.info(f"**Bu dönemin {kind} yapay zekâ tahminidir.** Gerçek veri {real_until} tarihinde "
-            "bitiyor; sonrası 2021–2026 verisiyle eğitilen modelden geliyor. Modelin geçmişte "
-            "ne kadar tuttuğu sayfanın sonunda.", icon=":material/insights:")
+            "bitiyor; sonrası 2021–2026 verisiyle eğitilen modelden geliyor. Büyüme ve yağış "
+            "senaryosunu soldan değiştirebilirsiniz. Modelin geçmişte ne kadar tuttuğu sayfanın "
+            "sonunda.", icon=":material/insights:")
 
 # 1) Kurum profili
 st.header("Kurumunuzun tüketimi", divider="gray")
 upload = st.file_uploader("Saatlik tüketim CSV'si yükleyin (sütunlar: timestamp, kwh)",
                           type="csv")
+sample_csv = (pd.read_csv("data/ornek/ornek_okul_sentetik.csv").to_csv(index=False)
+              .encode("utf-8"))
+st.download_button("Örnek CSV'yi indir (sentetik okul, 56 gün)", sample_csv,
+                   "ornek_okul_sentetik.csv", "text/csv", icon=":material/download:",
+                   help="Dosya biçimini görmek veya uygulamayı denemek için.")
 daily = None
 if upload:
     try:
@@ -278,12 +328,59 @@ c[1].metric("Güç", f"{tr(bat.power_kw)} kW")
 c[2].metric("Yıllık CO₂e azalması" if co2 >= 0 else "Yıllık CO₂e artışı",
             f"{tr(abs(co2) * days / 1000, 1)} ton",
             help="Bataryalı senaryonun bataryasız senaryoya göre farkı.")
-c[3].metric("Geri ödeme", f"{tr(payback, 1)} yıl" if payback is not None else "Geri ödemiyor",
-            help="Batarya yaşlanması ve PV yatırımı dahil değildir.")
+c[3].metric("Yatırım", f"{tr(bat.nominal_kwh * cost / 1e6, 2)} mn TL",
+            help="Kapasite × kurulum dahil batarya fiyatı.")
 if co2 < 0:
     st.warning(f"{period} döneminde öğle elektriği ({tr(i_mid)} gCO₂e/kWh) akşamdan "
                f"({tr(i_eve)} gCO₂e/kWh) temiz değil. Şebekeden şarj edilen batarya salımı "
                "**artırır**. Önce çatı güneş enerjisini değerlendirin.")
+
+# 2b) Maliyet ve kazanç
+st.header("Maliyet ve kazanç", divider="gray")
+charge_price = day_price if from_grid else 0.0
+first_year = annual_saving_tl(used, peak_price, charge_price, days)
+cf = cash_flow(used, peak_price, charge_price, cost, days, life, fade)
+net = float(cf.cumulative.iloc[-1])
+breakeven = cf[(cf.year > 0) & (cf.cumulative >= 0)].year
+lifetime_co2_t = co2 * days / 1000 * sum((1 - fade) ** (y - 1) for y in range(1, life + 1))
+c = st.columns(4)
+c[0].metric("Yıllık kazanç (ilk yıl)", f"{tr(first_year)} TL",
+            help="Akşam puant fiyatıyla alınmayan elektrik − bataryayı doldurmanın maliyeti.")
+c[1].metric("Geri ödeme", f"{breakeven.iloc[0]}. yıl" if len(breakeven) else "Ödemiyor",
+            help=f"Birikimli kazancın yatırımı geçtiği yıl; yıllık kapasite kaybı dahil. "
+                 f"'Ödemiyor': {life} yıllık ömür içinde yatırım geri dönmüyor.")
+c[2].metric(f"{life} yılda net kazanç", f"{'−' if net < 0 else ''}{tr(abs(net) / 1e6, 2)} mn TL",
+            help="Ömür boyu toplam kazanç − yatırım. Negatifse batarya kendini ödemiyor.")
+c[3].metric("Ton CO₂e azaltmanın maliyeti",
+            f"{tr(-net / lifetime_co2_t)} TL/ton" if lifetime_co2_t > 0 and net < 0
+            else ("Bedava" if lifetime_co2_t > 0 else "Azalmıyor"),
+            help="Net zarar ÷ ömür boyu azaltılan CO₂e. Batarya kendini ödüyorsa azaltım bedavadır; "
+                 "batarya salımı artırıyorsa 'Azalmıyor' yazar.")
+expl = (f"Her gün akşam {tr(used.delivered_kwh)} kWh puant fiyatıyla ({tr(peak_price, 2)} TL/kWh) "
+        "alınmaz, bataryadan gelir. ")
+expl += (f"Batarya öğlen şebekeden {tr(used.charge_kwh)} kWh ile dolar ({tr(day_price, 2)} TL/kWh)."
+         if from_grid else f"Batarya boşa gidecek {tr(used.charge_kwh)} kWh çatı güneşiyle dolar, "
+         "şarj için ödeme yapılmaz.")
+st.markdown(f'<div class="ss-verdict">{expl}</div>', unsafe_allow_html=True)
+fig = go.Figure(go.Bar(
+    x=cf.year, y=cf.cumulative / 1e6,
+    marker=dict(color=[DUSK if v >= 0 else IDLE for v in cf.cumulative], cornerradius=4),
+    hovertemplate="%{x}. yıl: %{y:,.2f} milyon TL<extra></extra>"))
+fig.add_hline(y=0, line=dict(color=INK, width=1))
+show(plot_layout(fig, "Birikimli kazanç (milyon TL); gri: yatırım henüz geri dönmedi", height=300,
+                 xaxis=dict(dtick=1, title="Yıl"), bargap=0.3))
+st.download_button(
+    "Sonuç özetini indir (CSV)",
+    pd.DataFrame({
+        "Ölçüt": ["Dönem", "Kapasite (kWh)", "Güç (kW)", "Şarj kaynağı", "Yıllık CO2e farkı (ton, + azalma)",
+                  "Yatırım (TL)", "İlk yıl kazanç (TL)", f"{life} yılda net kazanç (TL)",
+                  "Akşam yoğunluğu (gCO2e/kWh)", "Şarj yoğunluğu (gCO2e/kWh)"],
+        "Değer": [period, round(bat.nominal_kwh), round(bat.power_kw), source,
+                  round(co2 * days / 1000, 2), round(bat.nominal_kwh * cost),
+                  round(first_year), round(net), round(i_eve),
+                  round(i_mid if from_grid else ROOFTOP_PV_EF)],
+    }).to_csv(index=False).encode("utf-8-sig"),
+    "sunshift_sonuc.csv", "text/csv", icon=":material/download:")
 
 # 3) Bataryasız senaryo
 st.header("Batarya kurulmazsa ne olur?", divider="gray")
@@ -378,49 +475,79 @@ fig.add_vrect(x0=last_real.year - 0.5, x1=FORECAST_TO + 0.5, fillcolor=RULE, opa
               line_width=0, layer="below", annotation_text="tahmin",
               annotation_position="top left", annotation_font_color=MUTED)
 show(plot_layout(fig, "Akşam ile öğle arasındaki fosil üretim farkı (GW)",
-                 xaxis=dict(dtick=1), yaxis=dict(rangemode="tozero")), right)
+                 xaxis=dict(dtick=2, tickangle=0), yaxis=dict(rangemode="tozero"),
+                 uniformtext=dict(minsize=9, mode="hide")), right)
 
 # 5) Tahmin modeli
 st.header("Önümüzdeki yıllar: yapay zekâ tahmini", divider="gray")
-yw = yearly_windows(hydro)
+yw = yearly_windows(hydro, growth)
 y_now = last_real.year - 1
+eve_col, mid_col = ("eve_f", "mid_f") if fossil_only else ("eve", "mid")
+charge_int = yw[mid_col] if from_grid else pd.Series(float(ROOFTOP_PV_EF), index=yw.index)
+with_bat = charge_int / rte   # akşamın her kWh'i için şarjda harcanan karbon
+kwh_year = used.delivered_kwh * days
+co2_without = yw[eve_col] * kwh_year / 1e6
+co2_with = with_bat * kwh_year / 1e6
+future_saving = float((co2_without - co2_with).loc[last_real.year:].sum())
+scenario = "bugünkü eğilim sürerse" if growth == "trend" else "resmî 2035 hedefi tutarsa"
 st.markdown(
     f'<div class="ss-verdict">Çatılara kurulan güneş paneli arttıkça öğle elektriği temizleniyor: '
     f'{y_now} yılında öğle {tr(yw.loc[y_now, "mid"])}, akşam {tr(yw.loc[y_now, "eve"])} '
-    f'gCO₂e/kWh. Model {FORECAST_TO} için öğleyi {tr(yw.loc[FORECAST_TO, "mid"])}, akşamı '
-    f'{tr(yw.loc[FORECAST_TO, "eve"])} gCO₂e/kWh bekliyor. Fark büyüdükçe öğle fazlasını akşama '
-    'taşıyan batarya daha çok salım azaltır.</div>', unsafe_allow_html=True)
+    f'gCO₂e/kWh. Model, {scenario}, {FORECAST_TO} için öğleyi {tr(yw.loc[FORECAST_TO, "mid"])}, '
+    f'akşamı {tr(yw.loc[FORECAST_TO, "eve"])} gCO₂e/kWh bekliyor. Bu batarya {last_real.year}–'
+    f'{FORECAST_TO} arasında toplam <strong>{tr(abs(future_saving), 1)} ton CO₂e '
+    f'{"azaltır" if future_saving >= 0 else "artırır"}</strong>.</div>', unsafe_allow_html=True)
+if year < last_real.year:
+    st.caption("Senaryoları (büyüme, yağış) değiştirmek için soldan 2026 veya sonrasını seçin.")
 left, right = st.columns(2, gap="large")
 fig = go.Figure()
-for col, name, color in (("eve", "Akşam 17–21", DUSK), ("mid", "Öğle 11–15", SUN)):
-    real = yw.loc[: last_real.year - 1, col]
-    fut = yw.loc[last_real.year - 1:, col]
-    fig.add_scatter(x=real.index, y=real.values, name=name, mode="lines+markers",
-                    line=dict(color=color, width=2), marker=dict(size=8, line=dict(color=PAPER, width=2)),
-                    hovertemplate=f"{name}, %{{x}}: %{{y:,.0f}} gCO₂e/kWh<extra></extra>")
-    fig.add_scatter(x=fut.index, y=fut.values, name=f"{name} (tahmin)", mode="lines+markers",
-                    line=dict(color=color, width=2, dash="dot"), showlegend=False,
-                    marker=dict(size=8, symbol="circle-open", color=color),
-                    hovertemplate=f"{name}, %{{x}} tahmin: %{{y:,.0f}} gCO₂e/kWh<extra></extra>")
+series = [(eve_col, "Akşam, bataryasız", DUSK), (None, "Akşam, SunShift bataryasıyla", "#008A17")]
+if from_grid:
+    series.insert(1, (mid_col, "Öğle (şarj saatleri)", SUN))
+for col, name, color in series:
+    vals = with_bat if col is None else yw[col]
+    for part, dash, show_leg in ((vals.loc[: last_real.year - 1], None, True),
+                                 (vals.loc[last_real.year - 1:], "dot", False)):
+        fig.add_scatter(x=part.index, y=part.values, name=name, mode="lines+markers",
+                        line=dict(color=color, width=2, dash=dash), showlegend=show_leg,
+                        marker=dict(size=7, color=color if dash is None else PAPER,
+                                    line=dict(color=color, width=2)),
+                        hovertemplate=f"{name}, %{{x}}: %{{y:,.0f}} gCO₂e/kWh<extra></extra>")
 fig.add_vrect(x0=2017.5, x1=2020.5, fillcolor=RULE, opacity=0.35, line_width=0, layer="below",
-              annotation_text="lisanssız güneş yok", annotation_position="bottom left",
+              annotation_text="lisanssız güneş yok", annotation_position="top left",
               annotation_font_color=MUTED)
-show(plot_layout(fig, "Şebekenin karbon yoğunluğu, ortalama karışım (gCO₂e/kWh)",
-                 xaxis=dict(dtick=1), hovermode="x unified",
+show(plot_layout(fig, "Akşamın her kWh'i kaç gram CO₂e? (noktalı: tahmin)",
+                 xaxis=dict(dtick=2), hovermode="x unified", yaxis=dict(rangemode="tozero"),
                  legend=dict(orientation="h", y=-0.15, x=0)), left)
 
-fc = df[df.is_forecast | (df.time >= "2021-01-01")]
-solar_y = fc.groupby("year")[["solar", "solar_unlicensed"]].mean() / 1000
+fig = go.Figure()
+for vals, name, color in ((co2_without, "Bataryasız", DUSK), (co2_with, "SunShift bataryasıyla", "#008A17")):
+    fig.add_bar(x=vals.index, y=vals.values, name=name,
+                marker=dict(color=color, line=dict(color=PAPER, width=1),
+                            pattern=dict(shape=["/" if y >= last_real.year else "" for y in vals.index],
+                                         fgcolor=PAPER, size=6, fillmode="overlay")),
+                hovertemplate=f"{name}, %{{x}}: %{{y:,.1f}} ton<extra></extra>")
+show(plot_layout(fig, "Kurumunuzun akşam elektriğinin yıllık CO₂e'si (ton; taralı: tahmin)",
+                 barmode="group", bargap=0.25, xaxis=dict(dtick=2),
+                 legend=dict(orientation="h", y=-0.15, x=0)), right)
+if fossil_only and from_grid:
+    st.caption("Not: \"Yalnız fosil\" varsayımı, öğlen fosil üretimi sıfıra yaklaştığında (resmî "
+               "hedef senaryosunda 2030 sonrası) karamsar kalır: o saatlerde fazladan çekilen "
+               "elektrik büyük ölçüde boşa gidecek güneşten gelir. Bu yıllar için \"Hesap "
+               "yöntemi\" altında ortalama karışımı da deneyin.")
+
+fc = df[df.time >= "2021-01-01"]
+re_y = fc.groupby("year")[["solar", "solar_unlicensed", "wind"]].mean() / 1000
 fig = go.Figure()
 for col, name, color in (("solar_unlicensed", "Lisanssız (çatı) güneş, tahmini", SUN),
-                         ("solar", "Lisanslı güneş", "#F47230")):
-    fig.add_bar(x=solar_y.index, y=solar_y[col], name=name,
+                         ("solar", "Lisanslı güneş", "#F47230"), ("wind", "Rüzgâr", "#257DE0")):
+    fig.add_bar(x=re_y.index, y=re_y[col], name=name,
                 marker=dict(color=color, line=dict(color=PAPER, width=2),
-                            pattern=dict(shape=["/" if y >= last_real.year else "" for y in solar_y.index],
+                            pattern=dict(shape=["/" if y >= last_real.year else "" for y in re_y.index],
                                          fgcolor=PAPER, size=6, fillmode="overlay")),
                 hovertemplate=f"{name}, %{{x}}: %{{y:,.1f}} GW<extra></extra>")
-show(plot_layout(fig, "Ortalama güneş üretimi (GW); taralı çubuklar tahmin", barmode="stack",
-                 xaxis=dict(dtick=1), legend=dict(orientation="h", y=-0.15, x=0)), right)
+show(plot_layout(fig, "Ortalama güneş ve rüzgâr üretimi (GW; taralı: tahmin)", barmode="stack",
+                 height=300, xaxis=dict(dtick=1), legend=dict(orientation="h", y=-0.2, x=0)))
 
 with st.expander("Model nasıl çalışıyor, ne kadar doğru?"):
     hourly_err, windows = model_check()

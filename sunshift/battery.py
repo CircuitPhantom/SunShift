@@ -86,3 +86,22 @@ def payback_years(b: Battery, peak_price: float, charge_price: float,
     if annual <= 0:
         return None
     return b.nominal_kwh * cost_per_kwh / annual
+
+
+def annual_saving_tl(b: Battery, peak_price: float, charge_price: float, days: int) -> float:
+    """İlk yıl: akşam puant yerine bataryadan alınan enerji − şarj için ödenen."""
+    return (b.delivered_kwh * peak_price - b.charge_kwh * charge_price) * days
+
+
+def cash_flow(b: Battery, peak_price: float, charge_price: float, cost_per_kwh: float,
+              days: int, life_years: int = 15, fade: float = 0.02) -> pd.DataFrame:
+    """Yıl yıl nakit akışı. 0. yıl yatırım; her yıl kapasite `fade` oranında azalır.
+
+    Sütunlar: year, cash (o yılın net akışı, TL), cumulative (birikimli, TL).
+    """
+    first = annual_saving_tl(b, peak_price, charge_price, days)
+    years = list(range(life_years + 1))
+    cash = [-b.nominal_kwh * cost_per_kwh] + [first * (1 - fade) ** (y - 1) for y in years[1:]]
+    out = pd.DataFrame({"year": years, "cash": cash})
+    out["cumulative"] = out["cash"].cumsum()
+    return out

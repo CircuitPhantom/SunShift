@@ -74,6 +74,16 @@ Fosil santral elektriğinin yarısından fazlası yakıtta kalır ve ısı olara
 
 Model fosil üretimde naif yöntemden iyi, tüketimde biraz kötü (bayramları bilmiyor). 2026'daki büyük sapmanın nedeni yağış: barajlı hidro 2026'nın ilk dokuz ayında ortalama 9,8 GW, önceki yıllarda 5–7 GW. Yağış önceden bilinemediği için uygulamada yağış senaryosu seçilir.
 
-**Tahmin (normal yağış):** Akşam–öğle fosil farkı 2027'de 10,9 GW, 2030'da 17,4 GW. Öğle yoğunluğu 2030'da 194, akşam 405 gCO₂e/kWh. Yani çatı güneşi büyüdükçe akşam kör noktası derinleşiyor ve öğle fazlasını akşama taşıyan bataryanın değeri artıyor.
+**Tahmin (normal yağış), 2035'e kadar iki büyüme senaryosu:**
 
-**Sınır:** Doğrusal trend 4 yıl ileriye taşınıyor; yeni santral, depolama yatırımı ve politika değişikliklerini bilmez. Sonuçlar "eğilim sürerse" diye okunmalıdır.
+| | 2030 fark (GW) | 2035 fark (GW) | 2035 öğle / akşam (gCO₂e/kWh) |
+|---|---|---|---|
+| Bugünkü eğilim sürerse | 17,4 | 26,3 | 103 / 403 |
+| Resmî 2035 hedefi (120 GW güneş + rüzgâr) | 18,5 | 24,2 | 51 / 331 |
+
+Resmî hedef senaryosunda rüzgâr da büyüdüğü için akşam da temizleniyor. Yani çatı güneşi büyüdükçe akşam kör noktası derinleşiyor ve öğle fazlasını akşama taşıyan bataryanın değeri artıyor.
+
+**Sınır:** Doğrusal trend 9 yıl ileriye taşınıyor; "yalnız fosil" varsayımı öğlen fosil üretimi sıfıra yaklaşınca (2030 sonrası) karamsar kalır; yeni santral, depolama yatırımı ve politika değişikliklerini bilmez. Sonuçlar "eğilim sürerse" diye okunmalıdır.
+
+## Bulgu 6: Maliyet
+Örnek okulda (134 kWh, 15.000 TL/kWh kurulum dahil, 5 TL/kWh puant, yılda 250 gün, çatı güneşiyle şarj) yatırım 2,0 milyon TL, ilk yıl kazancı 142.500 TL. Basit geri ödeme 14 yıl; %2 yıllık kapasite kaybı eklenince 15 yıllık ömürde yatırımın 0,14 milyon TL'si geri dönmüyor. Bu, azaltılan her ton CO₂e için yaklaşık 600 TL demek. Batarya fiyatı düştükçe veya puant tarifesi yükseldikçe sonuç kazanca döner. Tüm fiyatlar örnektir.

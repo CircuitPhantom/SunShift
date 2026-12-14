@@ -25,7 +25,22 @@ NON_FOSSIL = [s for s in EMISSION_FACTORS if s not in FOSSIL]
 _YEAR = pd.Timedelta(days=365.25)
 
 
-def features(times: pd.Series, trend: bool) -> np.ndarray:
+# Resmî hedef: 2035'te 120 GW güneş + rüzgâr (Enerji ve Tabii Kaynaklar Bakanı, Ekim 2024).
+# Başlangıç: Mart 2026 sonu 26,3 GW güneş + 15,1 GW rüzgâr = 41,4 GW (AA Enerji, TEİAŞ).
+CAPACITY_POINTS = (pd.Timestamp("2026-03-31"), 41.4, pd.Timestamp("2035-12-31"), 120.0)
+GROWTH = ("trend", "target")
+VARIABLE_RE = ["solar", "solar_unlicensed", "wind"]
+
+
+def capacity_gw(times) -> np.ndarray:
+    """Resmî hedefe giden doğrusal yol üzerinde güneş + rüzgâr kurulu gücü (GW)."""
+    t0, c0, t1, c1 = CAPACITY_POINTS
+    frac = (pd.DatetimeIndex(times) - t0) / (t1 - t0)
+    return c0 + (c1 - c0) * np.asarray(frac, dtype=float)
+
+
+def features(times: pd.Series, trend: bool, frozen_at: pd.Timestamp | None = None) -> np.ndarray:
+    """frozen_at: trend bu tarihte sabitlenir (yalnız mevsim ve saat değişir)."""
     t = pd.DatetimeIndex(times)
     hour = np.eye(24)[t.hour]                                    # saat (24 sütun)
     doy = 2 * np.pi * t.day_of_year.to_numpy() / 365.25
@@ -34,7 +49,8 @@ def features(times: pd.Series, trend: bool) -> np.ndarray:
     cols = [hour, season, weekend, hour * weekend]
     cols += [hour * season[:, [i]] for i in range(4)]            # gün içi şekil mevsime göre değişir
     if trend:
-        years = ((t - TRAIN_FROM) / _YEAR).to_numpy()[:, None]
+        ref = t if frozen_at is None else pd.DatetimeIndex([frozen_at] * len(t))
+        years = ((ref - TRAIN_FROM) / _YEAR).to_numpy()[:, None]
         cols += [years, hour * years, hour * years * season[:, [0]], hour * years * season[:, [1]]]
     return np.hstack(cols)
 
@@ -64,14 +80,25 @@ def train(df: pd.DataFrame, until: pd.Timestamp | None = None) -> GridModel:
 HYDRO = ["hydro_dam", "hydro_river"]
 
 
-def predict(m: GridModel, times: pd.Series, hydro_factor: float = 1.0) -> pd.DataFrame:
-    """hydro_factor: yağış senaryosu (ör. 0,75 kurak, 1 normal, 1,4 yağışlı yıl)."""
+def predict(m: GridModel, times: pd.Series, hydro_factor: float = 1.0,
+            growth: str = "trend") -> pd.DataFrame:
+    """hydro_factor: yağış senaryosu (ör. 0,8 kurak, 1 normal, 1,5 yağışlı yıl).
+
+    growth="trend": güneş ve rüzgâr geçmiş eğilimle büyür.
+    growth="target": güneş ve rüzgâr, son gerçek veri tarihindeki düzeyden resmî 2035
+    hedefine giden kurulu güçle orantılı büyür.
+    """
     times = pd.Series(pd.DatetimeIndex(times), name="time")
     out = pd.DataFrame({"time": times})
     for trend, targets in ((True, TREND_TARGETS), (False, SEASONAL_TARGETS)):
         X = features(times, trend)
         for col in targets:
             out[col] = m.models[col].predict(X)
+    if growth == "target":
+        X0 = features(times, True, frozen_at=m.trained_until)
+        ratio = capacity_gw(times) / capacity_gw([m.trained_until])[0]
+        for col in VARIABLE_RE:
+            out[col] = m.models[col].predict(X0).clip(min=0) * ratio
     nonneg = [c for c in TREND_TARGETS + SEASONAL_TARGETS if c != "international"]
     out[nonneg] = out[nonneg].clip(lower=0)
     out[HYDRO] = out[HYDRO] * hydro_factor
@@ -89,13 +116,14 @@ def predict(m: GridModel, times: pd.Series, hydro_factor: float = 1.0) -> pd.Dat
     return add_derived(out)
 
 
-def extend(df: pd.DataFrame, m: GridModel, until_year: int, hydro_factor: float = 1.0) -> pd.DataFrame:
+def extend(df: pd.DataFrame, m: GridModel, until_year: int, hydro_factor: float = 1.0,
+           growth: str = "trend") -> pd.DataFrame:
     """Gerçek veriyi `until_year` sonuna kadar tahminle tamamlar (`is_forecast` = True)."""
     start = df["time"].max() + pd.Timedelta(hours=1)
     end = pd.Timestamp(f"{until_year}-12-31 23:00")
     if start > end:
         return df
-    future = predict(m, pd.date_range(start, end, freq="h"), hydro_factor)
+    future = predict(m, pd.date_range(start, end, freq="h"), hydro_factor, growth)
     return pd.concat([df, future[df.columns.intersection(future.columns)]], ignore_index=True)
 
 
