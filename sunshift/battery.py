@@ -17,6 +17,28 @@ class Battery:
     charge_kwh: float        # günlük şarj için çekilen enerji
 
 
+def read_load(raw: pd.DataFrame) -> pd.DataFrame:
+    """Yüklenen tüketimi doğrular ve saatlik `timestamp`, `kwh` tablosuna çevirir.
+
+    Tekrarlanan zaman damgalarından ilki tutulur; 15 dakikalık gibi sık ölçümler
+    saatlik toplama dönüştürülür.
+    """
+    missing = {"timestamp", "kwh"} - set(raw.columns)
+    if missing:
+        raise ValueError(f"Eksik sütun: {', '.join(sorted(missing))}. Beklenen: timestamp, kwh")
+    load = pd.DataFrame({
+        "timestamp": pd.to_datetime(raw["timestamp"], format="ISO8601"),
+        "kwh": pd.to_numeric(raw["kwh"], errors="coerce"),
+    })
+    if load["kwh"].isna().any():
+        raise ValueError("kwh sütununda boş veya sayı olmayan değer var.")
+    if (load["kwh"] < 0).any():
+        raise ValueError("kwh sütununda negatif değer var.")
+    load = load.drop_duplicates("timestamp").set_index("timestamp").sort_index()
+    hourly = load["kwh"].resample("h").sum(min_count=1).dropna()
+    return hourly.rename("kwh").reset_index()
+
+
 def daily_evening_load(load: pd.DataFrame, hours=EVENING_HOURS) -> pd.DataFrame:
     """`timestamp`, `kwh` sütunlu saatlik profilden günlük akşam enerjisi ve tepe güç."""
     sel = load[load["timestamp"].dt.hour.isin(hours)]

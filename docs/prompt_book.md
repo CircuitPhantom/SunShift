@@ -1,5 +1,19 @@
 # Prompt Book
 
+Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar yazım hataları düzeltilerek, anlamı değiştirilmeden aktarılmıştır. Her kayıtta araç, amaç, prompt, çıktı özeti ve çıktının nasıl doğrulandığı ya da neden değiştirildiği yazılıdır.
+
+| # | Araç | Konu |
+|---|---|---|
+| 1 | Google Gemini | Fikir araştırması |
+| 2 | Google Gemini | Problem cümlesi ve veri kaynakları |
+| 3 | Claude Code (Sonnet 5.5) | Veri analizi ve ilk sürüm |
+| 4 | Claude Code (Sonnet 5.5) | Yapılanların özeti |
+| 5 | Claude Code (Sonnet 5.5) | Türkçe açıklama |
+| 6 | Claude Code (Sonnet 5.5) | Deneme CSV'si ve kullanım kılavuzu |
+| 7 | Claude Code (Sonnet 5.5) | Prompt Book ve commit öncesi kontrol |
+| 8 | Claude Code (Opus 5.5) | İnceleme, "batarya kurulmazsa" senaryosu, tasarım |
+| 9 | Claude Code (Opus 5.5) | Güncel veri ve yapay zekâ tahmin modeli |
+
 ## 1. Fikir araştırması
 - **Araç:** Google Gemini (ek olarak şartname PDF'i ve hackathon MCP dosyası verildi)
 - **Amaç:** Temiz Enerji Dönüşümü alanında özgün bir problem bulmak
@@ -69,3 +83,42 @@
 
 - **Çıktı özeti:** Prompt Book güncellendi, dosyalar gözden geçirildi.
 - **Doğrulama / değişiklik:** Gemini sohbeti oturum açmamış tarayıcıda görüntülenip promptlar oradan alındı.
+
+## 8. Proje incelemesi, "batarya kurulmazsa" senaryosu ve tasarım
+- **Araç:** Claude Code (Claude Opus 5.5) + hackathon MCP sunucusu
+- **Amaç:** Kodu gözden geçirip düzeltmek, bataryasız senaryonun kaybını göstermek, arayüzü yeniden tasarlamak, belgeleri güncellemek
+- **Prompt:**
+
+> Projeyi analiz et. Detaylı şekilde anlat. Düzeltilebilecek yerleri düzelt, frontend design skill'lerini kullanarak tasarımı elden geçir. Eklenecek özellikler: Eğer hesaplanan sistem kullanılmazsa verimlilik/enerji kaybını ve bu açığı kapatmak için kullanılacak fosil yakıtların karbondioksit salınımını göster ve bunu güzel bir grafikle karşılaştır. Prompt Book ve benzeri şeyleri de düzenle.
+
+- **Çıktı özeti:**
+  - Yeni `sunshift/impact.py`: bataryasız ve bataryalı senaryoları yakıt türüne göre CO₂e, fosil elektrik, yakılan yakıt, santral ısı kaybı, boşa giden güneş ve batarya kaybı olarak karşılaştırır.
+  - Kenar çubuğuna "Akşam açığını hangi santraller kapatıyor?" seçeneği eklendi (yalnız fosil / ortalama karışım).
+  - Yükleme doğrulaması `read_load` fonksiyonuna taşındı: eksik sütun mesajı, tekrarlanan saatler, 15 dakikalık veriyi saatliğe çevirme.
+  - Arayüz yeniden tasarlandı: 24 saatlik fosil üretim şeridi, kurum tüketim grafiği, iki karşılaştırma grafiği ve tablo görünümü, Türkçe sayı biçimi (12.345,6).
+  - Sunum için `docs/figures/bataryasiz_karsilastirma.png` grafiği eklendi.
+- **Doğrulama / değişiklik:**
+  - 3 yeni test eklendi, 10 testin tamamı geçti. Bir test, iki senaryo arasındaki CO₂e farkının eski `daily_co2_saving_kg` hesabıyla birebir aynı olduğunu kontrol ediyor.
+  - Grafik renkleri renk körlüğü ve kontrast için doğrulayıcı betikle kontrol edildi. Kontrastı düşük renkler için tablo görünümü ve değer etiketleri eklendi.
+  - Uygulama masaüstü ve mobil genişlikte ekran görüntüsüyle kontrol edildi; saat şeridinin kayması ve kesilen eksen etiketleri bu sırada düzeltildi.
+  - Santral verimleri ölçüm değil, tipik değer olduğu için uygulamada ve belgelerde "varsayım" diye etiketlendi.
+  - "Yalnız fosil" seçeneğinde de öğle fosil karışımı (699 gCO₂e/kWh) akşamdan (685) kirli çıktı; yani "şebekeden şarj salımı artırır" bulgusu bu yaklaşımla da değişmiyor.
+
+## 9. Güncel veri ve yapay zekâ tahmin modeli
+- **Araç:** Claude Code (Claude Opus 5.5) + web araması + hackathon MCP sunucusu
+- **Amaç:** Uygulamaya, veri setleriyle bu yılı ve gelecek yılları tahmin eden bir model eklemek
+- **Prompt:**
+
+> Projeye yapay zekâ modeli entegrasyonu yapacağız. Uygulamada çalışan bir model, veri setlerini kullanarak gelecek ve şimdiki yılların verilerini de tahmin edebilmeli. Gerekli veri setleri varsa indir veya benden iste; uygun model varsa internetten de alabiliriz, önce araştır.
+
+- **Çıktı özeti:**
+  - Araştırma: Kaggle'da 2024 sonrası saatlik veri bulunamadı. Zenodo'da EPİAŞ kaynaklı, CC BY 4.0 lisanslı, 16.11.2022–16.10.2026 saatlik veri bulundu ve indirildi. Hazır modeller (Chronos-Bolt, TimesFM) incelendi; kısa ufuklu oldukları ve PyTorch gerektirdikleri için kendi eğittiğimiz model seçildi.
+  - `sunshift/forecast.py`: scikit-learn Ridge regresyon; tüketim, güneş, rüzgâr ve hidro ayrı ayrı tahmin edilir, fosil üretim kalan açık olarak bulunur. Uygulamada 2026'nın kalanı ve 2027–2030 seçilebilir; yağış senaryosu eklendi.
+  - Veri birleştirilirken lisanssız çatı güneşi (tüketim − lisanslı üretim) keşfedildi ve emisyon hesabına eklendi.
+- **Doğrulama / değişiklik:**
+  - Zenodo dosyasının MD5 değeri sayfadakiyle karşılaştırıldı. Paketteki betikler çalıştırılmadı, yalnızca veri dosyası okundu.
+  - İki kaynak 9.864 ortak saatte karşılaştırıldı: tüketim ve dış ticaret birebir aynı.
+  - Model 2025 öncesiyle eğitilip 2025–2026 tahmin edildi: fosil üretimde hata %19,4 (naif yöntem %24,8). 2026'da yağış yüzünden büyük sapma oldu; bu, uygulamada ve analizde açıkça yazıldı ve yağış senaryosu seçeneği bu yüzden eklendi.
+  - **Önceki bulgu düzeltildi:** Lisanssız güneş eklenince "öğle elektriği akşamdan kirli" sonucu tersine döndü. Şebekeden şarjın salımı ancak 2025'te azalttığı görüldü; README, analiz ve sunum taslağı buna göre değiştirildi.
+  - 2 yeni test eklendi (tahminde arz = talep, model naif yöntemden iyi), 12 testin tamamı geçti.
+

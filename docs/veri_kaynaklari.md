@@ -2,8 +2,19 @@
 
 | Kaynak | Bağlantı | Lisans | Kullanım |
 |---|---|---|---|
-| Hourly energy data, Türkiye 2018-2023 (Ahmet Zamanis; EPİAŞ) | https://www.kaggle.com/datasets/ahmetzamanis/energy-consumption-and-pricing-trkiye-2018-2023 | CC BY-SA 4.0 | Ana veri, `data/raw/` |
+| Hourly energy data, Türkiye 2018-2023 (Ahmet Zamanis; EPİAŞ) | https://www.kaggle.com/datasets/ahmetzamanis/energy-consumption-and-pricing-trkiye-2018-2023 | CC BY-SA 4.0 | 01.01.2018–15.11.2022 arası ana veri, `data/raw/full_data.csv` |
+| Pre-Hour Extreme Low-Price Warning, replication package (Zenodo; EPİAŞ) | https://zenodo.org/records/25017402 (DOI 10.5281/zenodo.25017402) | CC BY 4.0 | 16.11.2022–16.10.2026 arası ana veri; paketten yalnızca `data/data.xlsx` alındı, `data/raw/epias_2022_2026.csv` |
 | Electrical Power Demand In Turkey (Dharani K R A; EPİAŞ) | https://www.kaggle.com/datasets/dharanikra/electrical-power-demand-in-turkey | Belirtilmemiş ("Unknown") | Yalnızca doğrulama; depoya eklenmedi |
 | Yaşam döngüsü emisyon faktörleri | IPCC AR5, Çalışma Grubu III, Ek III | IPCC kullanım koşulları | CO₂e hesabı |
 
-**Varsayımlar (ölçüm değildir):** fuel oil/nafta 650 ve atık ısı 0 gCO₂e/kWh; DoD %90; verim %90; tarife ve batarya fiyatları; örnek tüketim profili (sentetik).
+| Archivo yazı tipi (Omnibus-Type) | https://fonts.google.com/specimen/Archivo | SIL Open Font License | Arayüz yazı tipi |
+
+**Varsayımlar (ölçüm değildir):**
+- Emisyon: fuel oil/nafta 650, atık ısı 0 gCO₂e/kWh (IPCC tablosunda yok).
+- Fosil santral net verimi: doğal gaz/LNG %52, ithal kömür %39, taş kömürü %36, fuel oil/nafta %36, linyit ve asfaltit %33. Tipik değerlerdir; Türkiye santrallerinin ölçülmüş verimi değildir.
+- "Yalnız fosil santraller" seçeneği: akşam açığı o saatlerin fosil karışımıyla kapanır (basit marjinal yaklaşım).
+- Lisanssız güneş = tüketim − lisanslı üretim (dış ticaret dahil), 2021 sonrası. Ölçüm değil, tahmindir; emisyon faktörü 41 gCO₂e/kWh (çatı tipi PV).
+- Tahmin modelinin yağış senaryoları: kurak yıl hidro ×0,8, yağışlı yıl hidro ×1,5 (2021–2026 gözlemlerinden yuvarlanmış).
+- Batarya: DoD %90, gidiş-dönüş verimi %90.
+- Tarife ve batarya fiyatları.
+- Örnek tüketim profili ve `data/ornek/ornek_okul_sentetik.csv` sentetiktir.

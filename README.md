@@ -5,7 +5,7 @@ Okul, kampüs ve belediyeler için, güneş battıktan sonraki fosil pik saatler
 **Takım:** ATAK-1 · **Okul:** Ahmet Keleşoğlu Fen Lisesi · **Tematik alan:** TA-1 Temiz Enerji Dönüşümü
 
 ## Problem
-Türkiye'de akşam saatlerinde fosil yakıtlı üretim öğleye göre artıyor. Ortalama fark 2018'de 0,2 GW iken 2023'te 2,5 GW oldu. Kurumlar kendi tüketimlerine uygun batarya boyutunu bilmiyor.
+Türkiye'de akşam saatlerinde fosil yakıtlı üretim öğleye göre artıyor. Ortalama fark 2018'de 0,2 GW iken 2025'te 6,0 GW oldu. Kurumlar kendi tüketimlerine uygun batarya boyutunu bilmiyor.
 
 ![Saatlik fosil üretim](docs/figures/fosil_profil.png)
 
@@ -13,7 +13,9 @@ Türkiye'de akşam saatlerinde fosil yakıtlı üretim öğleye göre artıyor. 
 1. Kurum saatlik tüketimini CSV olarak yükler (veya örnek profili düzenler).
 2. SunShift 17.00–21.00 enerjisinden batarya kapasitesi (kWh) ve gücü (kW) hesaplar.
 3. Gerçek şebeke verisiyle CO₂e etkisini ve girilen fiyatlarla geri ödeme süresini gösterir.
-4. Batarya salımı artıracaksa bunu açıkça söyler.
+4. **Batarya kurulmazsa ne olur?** Akşam açığını kapatan fosil santrallerin (doğal gaz, ithal kömür, linyit…) yıllık CO₂e salımını, yakılan yakıtın santralde ısı olarak kaybolan kısmını ve boşa giden güneş fazlasını bataryalı senaryoyla grafikte karşılaştırır.
+5. **Yapay zekâ tahmini:** Gerçek veri 16.10.2026'da bitiyor. Uygulama açılırken eğitilen bir makine öğrenmesi modeli (scikit-learn Ridge regresyon) 2026'nın kalanını ve 2027–2030'u saatlik olarak tahmin eder; yağış senaryosu (kurak / normal / yağışlı) seçilebilir.
+6. Batarya salımı artıracaksa bunu açıkça söyler.
 
 Formül: `Kapasite = akşam enerjisi × karşılama oranı / (DoD × √verim)`
 
@@ -26,14 +28,27 @@ timestamp,kwh
 2026-03-02 17:00,42.5
 ```
 
-## Temel bulgu
-2023 verisinde, ortalama emisyon faktörleriyle öğle elektriği akşamdan daha temiz değil; bataryayı şebekeden şarj etmek salımı artırıyor. Kazanç, aksi halde kullanılmayacak güneş fazlasıyla şarj edildiğinde oluşuyor. Ayrıntı: [veri analizi](docs/analiz.md).
+Örnek (sentetik) okul, 2023 şebekesi, açığı fosil santraller kapatır, çatı GES fazlasıyla şarj:
+
+![Bataryasız ve bataryalı karşılaştırma](docs/figures/bataryasiz_karsilastirma.png)
+
+## Temel bulgular
+1. **Akşam–öğle fosil farkı hızla büyüyor:** 2018'de 0,2 GW, 2023'te 2,5 GW, 2025'te 6,0 GW.
+2. **Lisanssız çatı güneşi veride gizli:** Tüketim ile lisanslı üretim arasındaki fark, 2025'te öğlen 11,1 GW'a ulaşan bir güneş eğrisi. Bu hesaba katılınca 2021'den beri her ay öğle elektriği akşamdan temiz.
+3. **Şebekeden şarj ancak 2025'te işe yaramaya başladı:** Ortalama karışımla 2023'te batarya kayıpları kazancı siliyordu (örnek okulda yılda +0,35 ton); 2025'te yılda 0,57 ton azaltıyor. Akşam açığını fosil santrallerin kapattığı varsayımında ise şebekeden şarj hâlâ salımı artırıyor. En güvenli kazanç, boşa gidecek güneş fazlasıyla şarjda.
+4. **Model trendin süreceğini öngörüyor:** Normal yağışlı bir yılda 2030'da öğle 194, akşam 405 gCO₂e/kWh. Bu bir tahmindir; yağış ve politika değişirse sonuç değişir.
+
+Ayrıntı: [veri analizi](docs/analiz.md).
 
 ## Veri
-[Veri Kaynakları Listesi](docs/veri_kaynaklari.md). Ana veri: *Hourly energy data, Türkiye 2018-2023* (Ahmet Zamanis, CC BY-SA 4.0).
+[Veri Kaynakları Listesi](docs/veri_kaynaklari.md). Saatlik EPİAŞ verisi iki açık kaynaktan birleştirilir:
+- 2018 – 15.11.2022: *Hourly energy data, Türkiye 2018-2023* (Ahmet Zamanis, Kaggle, CC BY-SA 4.0)
+- 16.11.2022 – 16.10.2026: Zenodo [10.5281/zenodo.25017402](https://zenodo.org/records/25017402) (CC BY 4.0)
+
+Ortak dönemde (9.864 saat) iki kaynağın tüketim ve dış ticaret değerleri birebir aynı.
 
 ## Teknolojiler
-Python, pandas, Streamlit, Plotly, Matplotlib, pytest
+Python, pandas, scikit-learn, Streamlit, Plotly, Matplotlib, pytest. Arayüz yazı tipi: Archivo (Google Fonts, SIL OFL).
 
 ## Kurulum
 ```bash
@@ -42,6 +57,8 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
+Veri `data/raw/` klasöründe hazırdır. Sıfırdan indirmek için: `python scripts/download_data.py`
+
 Test ve grafikler: `python -m pytest` · `python -m scripts.make_figures`
 
 ## Ekran görüntüsü
@@ -50,18 +67,21 @@ Sentetik deneme dosyasıyla:
 ![SunShift ekranı](docs/figures/uygulama.png)
 
 ## Yapay zekâ kullanımı
-Gemini: Veri seti ve proje fikir araştırması, problem cümlesi.  
-Claude Code (Claude Sonnet 5.5): veri analizi, kod ve belge taslakları.
+- Google Gemini: proje fikri, problem cümlesi ve veri seti araştırması.
+- Claude Code (Claude Sonnet 5.5): veri analizi, ilk sürümün kodu, testler ve belge taslakları.
+- Claude Code (Claude Opus 5.5): kod incelemesi ve düzeltmeler, "batarya kurulmazsa" senaryosu, arayüz tasarımı, güncel veri araştırması, tahmin modeli, belgelerin güncellenmesi.
+- Uygulamanın içindeki tahmin modeli bir dil modeli değildir: takımın verisiyle eğitilen scikit-learn Ridge regresyondur.
 
 Ayrıntı: [YZ Kullanım Beyanı](docs/yz_kullanim_beyani.md), [Prompt Book](docs/prompt_book.md).
 
 ## Sınırlılıklar ve gelecek adımlar
-- Güneş verisi lisanssız (çatı tipi) üretimi kapsamaz; gerçek "ördek eğrisi" verideki kadar belirgin görünmeyebilir.
-- Emisyon hesabı ortalama faktörlerle yapılır; marjinal santral analizi yapılmaz.
-- Veri 2023'te bitiyor.
+- Lisanssız güneş doğrudan ölçülmez; tüketim ile lisanslı üretim farkından tahmin edilir. 2018–2020 tüketim serisi lisanssız üretimi içermediği için o yıllarda görünmez.
+- Emisyon hesabı ortalama faktörlerle yapılır. "Yalnız fosil santraller" seçeneği, akşam açığının o saatin fosil karışımıyla kapandığını varsayan basit bir yaklaşımdır; gerçek marjinal santral analizi değildir.
+- Santral verimleri (doğal gaz %52, ithal kömür %39, linyit %33) tipik değerlerdir, ölçüm değildir.
+- Gerçek veri 16.10.2026'da bitiyor; sonrası tahmindir. Model yağışı, bayramları, ekonomik şokları ve yeni santral kararlarını bilemez. 2026'nın çok yağışlı geçmesi yüzünden sınamada 2026 akşam–öğle farkını 4,2 yerine 8,4 GW tahmin etti.
 - Tarife ve batarya fiyatları varsayımdır; PV yatırım maliyeti ve batarya yaşlanması hesaba katılmaz.
 - Örnek tüketim profili sentetiktir, gerçek ölçüm değildir.
-- Gelecek: güncel EPİAŞ verisi, mevsimlik talep tahmini, PV boyutlandırma.
+- Gelecek: EPİAŞ API ile otomatik güncelleme, sıcaklık ve yağış verisiyle tahmin, PV boyutlandırma.
 
 ## Lisans
-Kod: MIT · Veri: CC BY-SA 4.0
+Kod: MIT · Veri: CC BY-SA 4.0 (Kaggle), CC BY 4.0 (Zenodo)

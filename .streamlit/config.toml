@@ -3,3 +3,22 @@ gatherUsageStats = false
 
 [server]
 address = "localhost"
+
+# Gün ışığı kâğıdı + alacakaranlık çividi. Yazı tipi: Archivo (değişken genişlik).
+[theme]
+base = "light"
+primaryColor = "#3B3A8F"
+backgroundColor = "#F1F3F6"
+secondaryBackgroundColor = "#E3E7EE"
+textColor = "#172033"
+borderColor = "#CDD4DF"
+showWidgetBorder = true
+baseRadius = "0.3rem"
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap, sans-serif"
+headingFont = "Archivo, sans-serif"
+metricValueFontWeight = 650
+headingFontWeights = [800, 750, 700, 650, 600, 600]
+
+[theme.sidebar]
+backgroundColor = "#E6E9F1"
+secondaryBackgroundColor = "#F6F7FA"
