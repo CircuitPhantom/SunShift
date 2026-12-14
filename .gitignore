@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.zip
+.env
+.streamlit/secrets.toml
+# Lisansı "Unknown" olan veri seti depoya eklenmez
+data/external/
