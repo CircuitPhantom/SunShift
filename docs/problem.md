@@ -1,3 +1,5 @@
+<img src="../assets/logo.png" alt="SunShift" width="220">
+
 # Faz 1: Problem, kullanıcı ve hikâyeler
 
 ## Problem cümlesi (takımın)

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SunShift</title>
+  <link rel="icon" href="./assets/icon.png" />
   <meta name="description" content="Güneş battıktan sonraki fosil pik saatleri için batarya boyutlandırma." />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css" />
   <style>
@@ -17,7 +18,7 @@
 <body>
   <div id="root">
     <div id="loading">
-      <h1>SunShift</h1>
+      <img src="./assets/logo.png" alt="SunShift" style="width:min(360px,80vw);margin-bottom:1rem" />
       <p>Uygulama tarayıcınızda hazırlanıyor. Python, veri (13 MB) ve tahmin modeli
       yüklendiği için ilk açılış 30–90 saniye sürebilir; sonraki açılışlar daha hızlıdır.</p>
     </div>
@@ -39,7 +40,9 @@
         "sunshift/catalog.py": { url: "./sunshift/catalog.py" },
         "data/raw/full_data.csv": { url: "./data/raw/full_data.csv" },
         "data/raw/epias_2022_2026.csv": { url: "./data/raw/epias_2022_2026.csv" },
-        "data/ornek/ornek_okul_sentetik.csv": { url: "./data/ornek/ornek_okul_sentetik.csv" }
+        "data/ornek/ornek_okul_sentetik.csv": { url: "./data/ornek/ornek_okul_sentetik.csv" },
+        "assets/logo.png": { url: "./assets/logo.png" },
+        "assets/icon.png": { url: "./assets/icon.png" }
         },
         streamlitConfig: {
           "browser.gatherUsageStats": false,

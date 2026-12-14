@@ -1,3 +1,5 @@
+<img src="../../assets/logo.png" alt="SunShift" width="220">
+
 # Deneme tüketim profilleri
 
 Uygulamadaki "Saatlik tüketim CSV'si yükleyin" alanına doğrudan yüklenebilir. Biçim: `timestamp,kwh` (saatlik).

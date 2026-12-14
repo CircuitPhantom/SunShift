@@ -1,3 +1,5 @@
+<img src="../assets/logo.png" alt="SunShift" width="220">
+
 # Veri Kaynakları Listesi (indirme tarihi: 14.12.2026)
 
 | Kaynak | Bağlantı | Lisans | Kullanım |

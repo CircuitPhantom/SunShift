@@ -1,3 +1,5 @@
+<img src="../assets/logo.png" alt="SunShift" width="220">
+
 # Veri analizi
 
 ## Veri kalitesi

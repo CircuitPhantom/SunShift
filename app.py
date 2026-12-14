@@ -1,3 +1,6 @@
+import base64
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -23,13 +26,15 @@ GROUP_COLORS = dict(zip(GROUP_ORDER, ["#257DE0", "#F47230", "#6A4CE2", "#EE7FAC"
 LOSS_COLORS = {"Santralde ısı olarak kaybolan": "#F47230", "Batarya kaybı": "#6A4CE2",
                "Boşa giden güneş fazlası": SUN}
 
-st.set_page_config(page_title="SunShift", page_icon="🌅", layout="wide")
+ASSETS = Path(__file__).parent / "assets"
+st.set_page_config(page_title="SunShift", page_icon=str(ASSETS / "icon.png"), layout="wide")
 
 st.html("""<style>
 h1, h2, h3, .ss-wordmark { font-stretch: 118%; letter-spacing: -0.01em; }
 h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem) !important; }
 [data-testid="stSidebar"] h2 { font-size: 1.2rem !important; }
 [data-testid="stMetricValue"], .ss-num { font-variant-numeric: tabular-nums; }
+.ss-logo { width: min(440px, 80vw); height: auto; display: block; margin: .4rem 0 1rem; }
 .ss-wordmark { font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 850; font-stretch: 125%;
   line-height: .95; margin: 0; color: #172033; }
 .ss-lede { max-width: 62ch; color: #5A6478; font-size: 1.05rem; margin: .6rem 0 0; }
@@ -242,7 +247,9 @@ sel = df[(df.year == year) & df.month.isin(months)]
 forecast_share = float(sel.is_forecast.mean())
 
 # Giriş: şebekenin günlük döngüsü
-st.html('<p class="ss-wordmark">SunShift</p><p class="ss-lede">Güneş battıktan sonra şebeke '
+LOGO = base64.b64encode((ASSETS / "logo.png").read_bytes()).decode()
+st.html(f'<img class="ss-logo" src="data:image/png;base64,{LOGO}" alt="SunShift">'
+        '<p class="ss-lede">Güneş battıktan sonra şebeke '
         'fosil yakıta döner. SunShift, okulunuzun ya da kampüsünüzün akşam 17.00–21.00 '
         'tüketimini bataryadan karşılamak için gereken kapasiteyi hesaplar ve bataryasız '
         'kalırsanız ne kadar fosil yakıt yakıldığını gösterir.</p>')

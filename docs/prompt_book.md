@@ -1,3 +1,5 @@
+<img src="../assets/logo.png" alt="SunShift" width="220">
+
 # Prompt Book
 
 Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar yazım hataları düzeltilerek, anlamı değiştirilmeden aktarılmıştır. Her kayıtta araç, amaç, prompt, çıktı özeti ve çıktının nasıl doğrulandığı ya da neden değiştirildiği yazılıdır.
@@ -16,6 +18,10 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
 | 10 | Claude Code (Opus 5.5) | Maliyet, yeni menü, 2035'e uzatma |
 | 11 | Claude Code (Opus 5.5) | Deneme için gerçek tüketim verisi |
 | 12 | Claude Code (Opus 5.5) | GitHub Pages ve batarya modeli önerisi |
+| 13 | Claude Code (Opus 5.5) | Tahmin yönteminin açıklaması, logo |
+| 14 | Claude Code (Opus 5.5) | Başka bir YZ incelemesinin kontrolü ve teslim hazırlığı |
+| 15 | ChatGPT (görsel üretimi) | Logo tasarımı |
+| 16 | ChatGPT | Yarışma sunumunun hazırlanması ve güncellenmesi |
 
 ## 1. Fikir araştırması
 - **Araç:** Google Gemini (ek olarak şartname PDF'i ve hackathon MCP dosyası verildi)
@@ -169,4 +175,74 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
   - Ürün verileri üretici sayfalarından doğrulandı (Huawei LUNA2000-215 / 241 / S1). Tesla'nın sitesi otomatik erişime kapalı olduğu, Pomega'nın kW değerleri resmî kaynakta bulunamadığı için bu ürünler kataloğa alınmadı.
   - Öneri testi: 5 farklı boyutta önerilen ürün hem kapasiteyi hem gücü karşılıyor; 15 testin tamamı geçti.
   - stlite sürümü yerel statik sunucuyla, GitHub Pages'in yaptığı gibi denendi.
+
+## 13. Tahmin yönteminin açıklaması ve logo
+- **Araç:** Claude Code (Claude Opus 5.5)
+- **Prompt:**
+
+> Şu an gelecek tahminleri tam olarak nasıl yapılıyor onu açıkla ve EPİAŞ API nerede kullanılıyor? Logomuzu projenin en üst klasörüne koydum, onu kullan.
+
+- **Çıktı özeti:** Ridge regresyon tahmin yöntemi adım adım anlatıldı. EPİAŞ API'sinin canlı olarak kullanılmadığı açıkça belirtildi: veri, EPİAŞ Şeffaflık Platformu'ndan alınmış hazır veri setleri (Kaggle, Zenodo) üzerinden geliyor. Takımın logosu saydam arka planlı PNG'ye çevrilip uygulamanın girişine, sekme simgesine, GitHub Pages yükleme ekranına ve README'ye eklendi.
+- **Doğrulama:** Uygulamanın ekran görüntüsü alınarak logo kontrol edildi; 15 testin tamamı geçti.
+
+## 14. Başka bir yapay zekâ incelemesinin kontrolü ve teslim hazırlığı
+- **Araç:** Claude Code (Claude Opus 5.5) + Hackathon MCP sunucusu
+- **Prompt:**
+
+> README'deki gelecek kısmını kaldıralım. Projenin son hali için uygun hale getirmeye başla. Logoyu README gibi yerlerde de kullan. Her şeyi kontrol et ve yarışma kurallarını tekrar oku. İnceleme dosyasına tekrar bak.
+
+- **Çıktı özeti:** Teslim, değerlendirme, yapay zekâ ve davranış kuralları yeniden okundu. Başka bir yapay zekânın 25 maddelik incelemesi kodla tek tek karşılaştırıldı:
+  - *Yanlış bulunan:* "Bataryanın güç sınırı dikkate alınmıyor": güç (kW) en yüksek akşam saatinden hesaplanıp gösteriliyor. "Tahminler kesin sonuç gibi sunuluyor": README ve uygulamada tahmin olarak işaretli; ifade "projeksiyon" olarak güçlendirildi.
+  - *Doğru ama zaten belgelenmiş:* lisanssız güneşin tahmini olması, ortalama/marjinal ayrımı (uygulamada iki yöntem de seçilebilir), Akkuyu'nun modelde olmaması.
+  - *Doğru, süre nedeniyle sınırlılık olarak eklendi:* sabit 17–21 aralığı, kömür türleri için tek IPCC değeri, saatlik doluluk simülasyonu ve inverter sınırı yok, iskonto/bakım/finansman yok, batarya üretim ayak izi yok, güven aralığı yok, talep kaydırma alternatifi yok.
+  - *Belge tutarsızlığı:* Kaggle veri setinin adında 2023 geçmesine rağmen verinin 15.11.2022'de bittiği README'de açıkça yazıldı. README'deki "Gelecek" maddesi kaldırıldı. `requirements.txt` Streamlit alt sürümü, kullanılan özelliklere göre 1.50'ye yükseltildi.
+  - Logo; README, tüm belgeler ve uygulama ekran görüntüsüne eklendi.
+- **Doğrulama:** Her madde kaynak koddaki ilgili fonksiyonla karşılaştırıldı; 15 testin tamamı geçti, uygulama ekran görüntüsüyle kontrol edildi.
+
+## 15. Logo tasarımı
+*15 ve 16. kayıtlar ChatGPT ile yürütülen çalışmaları belgeler. Kullanıcının birden fazla mesajdaki talepleri konu bazında, yazım hataları düzeltilerek birleştirilmiştir; tek bir mesajın kelimesi kelimesine dökümü veya görsel üretim aracına iletilen teknik komutun birebir kaydı değildir.*
+
+- **Araç:** ChatGPT (görsel üretimi)
+- **Amaç:** SunShift'in gündüz üretilen güneş enerjisini akşam saatlerine taşıma fikrini yansıtan, sade ve modern bir görsel kimlik oluşturmak.
+- **Prompt (kullanıcı talebi):**
+
+> Bana SunShift projemiz için bir logo yap. Marka adı SunShift. Brandmark'taki modern ve sade logo örneklerinden ilham alabilirsin (https://chat.brandmark.io/generate). Logoda batarya ve güneş olsun. Modern, basit ve minimalist bir tasarım olsun.
+
+- **Çıktı özeti:** Batarya çerçevesinin içine yerleştirilmiş sarı güneş simgesi ve koyu lacivert SunShift yazısından oluşan bir logo hazırlandı. Logo, sunumun kapak sayfasına yerleştirildi. Daha sonra Claude Code ile arka planı saydam yapılıp uygulamaya, README'ye ve belgelere eklendi (13. kayıt).
+- **Doğrulama / değişiklik:** Logonun güneş ve batarya kavramlarını birlikte temsil etmesi, yazının okunabilirliği ve sunum kapağıyla görsel uyumu gözden geçirildi. Marka tescili veya benzer marka araştırması yapılmadı. Brandmark bağlantısı tasarım referansı olarak kullanıcı tarafından verildi; logo Brandmark aracında üretilmiş olarak gösterilmemelidir.
+
+## 16. Yarışma sunumunun hazırlanması ve güncellenmesi
+- **Araç:** ChatGPT (proje içeriğinin özetlenmesi, görsel üretimi, PowerPoint ve PDF sunum hazırlanması)
+- **Amaç:** SunShift'in problem tanımını, hedef kitlesini, çözümünü, amacını ve veri temelli yerel uygulanabilirliğini jüriye üç dakikada anlaşılır biçimde sunmak.
+- **Prompt (birleştirilmiş kullanıcı talepleri):**
+
+> SunShift projemiz için bir yarışma sunumu hazırla. Takım adımız ATAK-1, okulumuz Ahmet Keleşoğlu Fen Lisesi. Projenin problem tanımını, çözümünü, hedef kitlesini, kullandığımız veri setlerini ve bulgularını dikkatle incele. GitHub deposundaki güncel bilgileri ve canlı uygulamayı esas al:
+> - https://github.com/CircuitPhantom/SunShift
+> - https://circuitphantom.github.io/SunShift/
+>
+> Türkçe karakterleri doğru kullan. PowerPoint tasarımında kayma veya metin taşması olmamasına dikkat et. Güneş enerjisi ve batarya temalı, modern, koyu yeşil-gri ve sarı renklerin kullanıldığı referans sunumdan ilham alınmış özgün bir tasarım oluştur. Gereksiz içerik ekleme; proje hakkında en önemli bilgileri açıklayan, anlaşılır ve akıcı bir sunum hazırla. Toplam süre üç dakika olsun.
+>
+> Son düzenlemede beş slayt kullan:
+> 1. Kapak aynı kalsın.
+> 2. Problem: Türkiye'de 17.00–21.00 arasındaki Yenilenebilir Kör Nokta, akşam fosil enerji ihtiyacı ve kurumların doğru batarya kapasitesini belirleyememesi. Bunun karbon salımı ve yatırım maliyeti üzerindeki etkisini açıkla.
+> 3. Hedef kitle ve çözüm: Okullar, kampüsler ve yerel yönetimler için SunShift'in çalışma biçimi.
+> 4. Projenin amacı: Önlenebilir karbon salımını ve verimsiz batarya yatırımlarını azaltmak.
+> 5. Veriler ve yerel uygulanabilirlik: Veri kaynakları, tahmin modeli, örnek senaryo ve pilot hedefi.
+>
+> Sunum projenin güncel hâlini yansıtsın ve üç dakikalık anlatıma uygun olsun.
+
+- **Çıktı özeti:**
+  - Önceki sunum taslakları geri bildirimlerle güncellendi; son sürüm beş slayta indirildi, kapak tasarımı korundu.
+  - SunShift logosu, "Güneş batar, enerjisi kalır" sloganı, ATAK-1 ve okul bilgileri kapakta yer aldı.
+  - Ördek eğrisi, 2018–2025 fosil üretim karşılaştırmasıyla açıklandı.
+  - Saatlik tüketim verisinden kapasite (kWh) ve güç (kW) hesaplama, ticari ürün eşleştirmesi, şarj ve maliyet senaryoları özetlendi.
+  - EPİAŞ kaynaklı 77.055 saatlik veri, Kaggle ve Zenodo kaynakları, Ridge regresyon ile 2035'e kadar tahmin ve yerel pilot hedefi belirtildi.
+  - Örnek okul senaryosunda yıllık CO₂e salımı karşılaştırması (19,5 ton ve 1,3 ton) ile yaklaşık 2 milyon TL yatırım örneği gösterildi.
+  - Düzenlenebilir PowerPoint ve PDF hazırlandı; PowerPoint konuşmacı notlarındaki planlanan süreler toplam 180 saniyedir.
+- **Doğrulama / değişiklik:**
+  - GitHub deposunun o sırada kullanılan sürümü (2cf1622) ve yayınlanan uygulamanın `index.html` ile `app.py` dosyaları karşılaştırıldı; dosya içerikleri eşleşti. Canlı uygulamanın tarayıcıdaki hesaplamaları bu sunum çalışmasında yeniden çalıştırılarak test edilmedi.
+  - Sunumdaki sayısal örnekler depo analiz belgesindeki değerlerle karşılaştırıldı. 16.10.2026 sonrası değerler tahmin; örnek okul verileri sentetiktir. BDG2 gerçek bina ölçümleri ABD'ye aittir, takımın okulunun ölçümü değildir.
+  - Batarya şebekeden şarj edildiğinde karbon salımının artabileceği ve örnek yatırımın 15 yıllık senaryoda kendini tam geri ödemediği açıkça belirtildi; varsayımsal kazançlar gerçek yatırım sonucu olarak sunulmadı.
+  - Kullanıcının verdiği resmî problem cümlesi konuşmacı notlarına tam olarak aktarıldı, slaytta anlamı korunarak kısaltıldı.
+  - PowerPoint dışa aktarıldı, PDF'e dönüştürüldü, beş sayfa ayrı ayrı görüntülenerek Türkçe karakterler, metin taşmaları ve yerleşim denetlendi. İlk sayfanın önceki sürümle aynı göründüğü, iki renderın aynı olmasıyla doğrulandı. Konuşma süresi bir planlamadır; gerçek süre sunucunun konuşma hızına bağlıdır.
 

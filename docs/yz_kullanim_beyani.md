@@ -1,11 +1,15 @@
+<img src="../assets/logo.png" alt="SunShift" width="220">
+
 # YZ Kullanım Beyanı
 
-| Araç | Aşama | Amaç |
-|---|---|---|
-| Google Gemini | Faz 1 | Fikir araştırması, problem cümlesi, kullanıcı hikâyesi taslakları, veri kaynağı araştırması |
-| Claude Code (Claude Sonnet 5.5, Anthropic) | Faz 1–2 | Kural ve veri inceleme, veri indirme, analiz, kod, test, grafik, belge ve sunum taslakları |
-| Claude Code (Claude Opus 5.5, Anthropic) | Faz 2b | Kod incelemesi ve düzeltmeler, "batarya kurulmazsa" senaryosu (CO₂e ve enerji kaybı), arayüz tasarımı, grafikler, güncel veri ve model araştırması (web araması), tahmin modelinin kodu ve sınanması, belge güncellemesi |
-| Hackathon MCP sunucusu (Claude Code içinden) | Faz 1, Faz 2b | Kural, faz, değerlendirme ve teslim bilgisi okuma |
+| Araç | Amaç |
+|---|---|
+| Google Gemini | Fikir araştırması, problem cümlesi, kullanıcı hikâyesi taslakları, veri kaynağı araştırması |
+| Claude Code (Claude Sonnet 5.5, Anthropic) | Kural ve veri inceleme, veri indirme, analiz, kod, test, grafik, belge ve sunum taslakları |
+| Claude Code (Claude Opus 5.5, Anthropic) | Kod incelemesi ve düzeltmeler, "batarya kurulmazsa" senaryosu (CO₂e ve enerji kaybı), arayüz tasarımı, grafikler, güncel veri ve model araştırması (web araması), tahmin modelinin kodu ve sınanması, batarya modeli önerisi, GitHub Pages (stlite) sürümü, logonun uygulamaya eklenmesi, belge güncellemesi |
+| ChatGPT (OpenAI) | Logo tasarımı (görsel üretimi); yarışma sunumunun (PowerPoint ve PDF) hazırlanması ve güncellenmesi |
+| Hackathon MCP sunucusu (Claude Code içinden) | Kural, faz, değerlendirme ve teslim bilgisi okuma |
+
 
 Kodun ve belge taslaklarının büyük bölümü yapay zekâ tarafından üretildi. Takım çıktıları testlerle, veriyle karşılaştırarak ve uygulamayı çalıştırarak kontrol etti; her önemli prompt ve doğrulaması [Prompt Book](prompt_book.md)'ta yazılıdır.
 
