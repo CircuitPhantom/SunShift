@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>SunShift: yazılım nasıl çalışır</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root { --paper:#F1F3F6; --ink:#172033; --muted:#5A6478; --dusk:#3B3A8F; --dusk-l:#E4E4F4;
+          --sun:#F2A600; --sun-l:#FDF1D6; --rule:#CDD4DF; --card:#FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; }
+  body { width:297mm; height:210mm; background:var(--paper); color:var(--ink);
+         font-family:Archivo, system-ui, sans-serif; font-size:8pt; line-height:1.3;
+         padding:8mm 11mm 7mm; display:flex; flex-direction:column; gap:3.5mm; }
+  header { display:flex; align-items:flex-end; justify-content:space-between; gap:10mm; }
+  header img { height:12mm; }
+  header h1 { font-size:18pt; font-stretch:118%; font-weight:800; margin:0 0 1mm; letter-spacing:-.01em; }
+  header p { margin:0; color:var(--muted); max-width:150mm; font-size:10pt; }
+  .flow { display:grid; grid-template-columns: 1fr 9mm 1.05fr 9mm 1.25fr 9mm 1.05fr; flex:1; min-height:0; }
+  .col { display:flex; flex-direction:column; gap:2.2mm; }
+  .col h2 { margin:0; font-size:12pt; font-stretch:115%; font-weight:750; display:flex; gap:2.5mm; align-items:baseline;
+            border-bottom:2px solid var(--ink); padding-bottom:1.5mm; }
+  .col h2 .n { color:var(--dusk); font-variant-numeric:tabular-nums; }
+  .box { background:var(--card); border:1px solid var(--rule); border-radius:2mm; padding:2mm 2.6mm; }
+  .box h3 { margin:0 0 1mm; font-size:9.8pt; font-weight:700; }
+  .box p { margin:0; color:#2B3550; }
+  .box code, .file { font-family:Archivo, sans-serif; font-stretch:80%; font-weight:600; color:var(--dusk); font-size:8.6pt; }
+  .box.ai { border-left:4px solid var(--dusk); background:var(--dusk-l); }
+  .box.sun { border-left:4px solid var(--sun); background:var(--sun-l); }
+  .arrow { display:flex; align-items:center; justify-content:center; }
+  .arrow svg { width:8mm; }
+  ul { margin:.8mm 0 0; padding-left:4mm; } li { margin:.3mm 0; }
+  .formula { font-weight:650; color:var(--ink); }
+  footer { display:grid; grid-template-columns: 1.1fr 1fr 1fr; gap:4mm; }
+  footer .box { padding:2.2mm 3mm; }
+  .tag { display:inline-block; font-size:7.8pt; font-weight:650; padding:.3mm 1.6mm; border-radius:1mm;
+         background:var(--ink); color:#fff; margin-left:1mm; vertical-align:1px; }
+  .muted { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Yazılım nasıl çalışır?</h1>
+    <p>Gerçek şebeke verisi ve kurumun saatlik tüketimi girer; tahmin modeli ve hesap modülleri batarya boyutunu,
+    karbon etkisini ve maliyeti çıkarır; sonuçlar tarayıcıdaki uygulamada gösterilir.</p>
+  </div>
+  <img src="../assets/logo.png" alt="SunShift">
+</header>
+
+<div class="flow">
+  <!-- 1 -->
+  <div class="col">
+    <h2><span class="n">1</span> Girdiler</h2>
+    <div class="box">
+      <h3>Türkiye şebekesi, saatlik</h3>
+      <p>EPİAŞ Şeffaflık Platformu verisi, iki açık arşivden:</p>
+      <ul><li>Kaggle, 2018 – 15.11.2022 (CC BY-SA 4.0)</li><li>Zenodo, 16.11.2022 – 16.10.2026 (CC BY 4.0)</li></ul>
+      <p class="muted" style="margin-top:1mm"><span class="file">scripts/download_data.py</span> indirir, MD5 ile doğrular.</p>
+    </div>
+    <div class="box">
+      <h3>Kurumun tüketimi</h3>
+      <p>Saatlik CSV (<code>timestamp, kwh</code>) ya da ekrandaki örnek (sentetik) okul profili. Deneme için gerçek bina
+      ölçümleri: BDG2 okul, ofis, mahalle.</p>
+    </div>
+    <div class="box">
+      <h3>Kullanıcı ayarları</h3>
+      <p>Yıl ve ay, şarj kaynağı (çatı güneşi / şebeke), karşılama oranı, batarya verimi ve ömrü, elektrik ve batarya
+      fiyatı, 2026 sonrası için büyüme ve yağış senaryosu.</p>
+    </div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 24 24"><path d="M3 12h15m-5-6 6 6-6 6" fill="none" stroke="#172033" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <!-- 2 -->
+  <div class="col">
+    <h2><span class="n">2</span> Veri hazırlama</h2>
+    <div class="box">
+      <h3>Şebekeyi birleştir <span class="file">grid.py</span></h3>
+      <p>İki kaynak tek seriye eklenir: 77.055 saat, boşluk ve tekrar yok. Ortak 9.864 saatte değerler birebir aynı.</p>
+    </div>
+    <div class="box sun">
+      <h3>Gizli çatı güneşini bul</h3>
+      <p class="formula">lisanssız güneş = tüketim − lisanslı üretim</p>
+      <p>2021'den itibaren; 2025 öğlesinde 11,1 GW.</p>
+    </div>
+    <div class="box">
+      <h3>Karbon yoğunluğu</h3>
+      <p>Her kaynağın üretimi × IPCC AR5 emisyon katsayısı → saat saat gCO₂e/kWh. Akşam (17–21) ve öğle (11–15)
+      pencereleri; ortalama ya da yalnız fosil karışımı.</p>
+    </div>
+    <div class="box">
+      <h3>Tüketimi doğrula <span class="file">battery.py</span></h3>
+      <p>Sütun, boş ve negatif değer kontrolü; tekrar eden saatler ayıklanır, eksik günler hesaba girmez.</p>
+    </div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 24 24"><path d="M3 12h15m-5-6 6 6-6 6" fill="none" stroke="#172033" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <!-- 3 -->
+  <div class="col">
+    <h2><span class="n">3</span> Model ve hesap</h2>
+    <div class="box ai">
+      <h3>Yapay zekâ tahmini <span class="file">forecast.py</span><span class="tag">scikit-learn Ridge</span></h3>
+      <p>2021 sonrası veriyle uygulama açılırken eğitilir; 2035'e kadar her saati tahmin eder.</p>
+      <ul>
+        <li>Özellikler: saat, mevsim, hafta sonu, büyüme eğilimi</li>
+        <li>Eğilimli: tüketim, güneş, çatı güneşi, rüzgâr</li>
+        <li>Mevsimsel: hidro, jeotermal, biyokütle, dış ticaret</li>
+        <li><strong>Fosil = tüketim − fosil dışı − dış ticaret</strong></li>
+        <li>Senaryo: bugünkü eğilim / 2035'te 120 GW; kurak, normal, yağışlı</li>
+      </ul>
+    </div>
+    <div class="box sun">
+      <h3>Batarya boyutu</h3>
+      <p class="formula">kapasite = akşam enerjisi × karşılama ÷ (DoD × √verim)</p>
+      <p>Akşam enerjisi, seçilen yüzdelikteki günden (varsayılan %90); güç, en yüksek akşam saatinden.</p>
+    </div>
+    <div class="box">
+      <h3>Etki <span class="file">impact.py</span>, maliyet, ürün <span class="file">catalog.py</span></h3>
+      <p>Bataryasız ve bataryalı yıllık CO₂e, santral ısı kaybı ve boşa giden güneş; yıllık kapasite kaybıyla nakit akışı
+      ve geri ödeme; kapasite ve güce uyan örnek ürün ve adet.</p>
+    </div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 24 24"><path d="M3 12h15m-5-6 6 6-6 6" fill="none" stroke="#172033" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <!-- 4 -->
+  <div class="col">
+    <h2><span class="n">4</span> Uygulama</h2>
+    <div class="box">
+      <h3>Ekran <span class="file">app.py</span><span class="tag">Streamlit + Plotly</span></h3>
+      <ul>
+        <li>Günün 24 saatlik fosil şeridi</li>
+        <li>Önerilen batarya ve model</li>
+        <li>Maliyet ve kazanç</li>
+        <li>Batarya kurulmazsa ne olur?</li>
+        <li>Şebekede ne oluyor? 2018–2035</li>
+        <li>Önümüzdeki yıllar: yapay zekâ tahmini</li>
+        <li>Sonuç özeti CSV indirme</li>
+      </ul>
+    </div>
+    <div class="box ai">
+      <h3>Nerede çalışır?</h3>
+      <p><strong>Kurulumsuz:</strong> GitHub Pages + stlite. Python (Pyodide/WebAssembly) tarayıcıda çalışır, sunucu yok,
+      veri kullanıcının bilgisayarından çıkmaz.</p>
+      <p style="margin-top:1mm"><strong>Yerel:</strong> <code>streamlit run app.py</code></p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="box">
+    <h3>Nasıl doğruluyoruz?</h3>
+    <p>15 otomatik test (pytest): veri bütünlüğü, boyutlandırma, enerji dengesi, maliyet, ürün önerisi.
+    Geçmiş dönem sınaması: 2025–2026 fosil üretimde saatlik hata %19,4; "geçen yılın aynı saati" yönteminde %24,8.</p>
+  </div>
+  <div class="box">
+    <h3>Dürüstlük kuralları</h3>
+    <p>16.10.2026 sonrası her değer "tahmin" diye işaretlenir. Örnek okul profili sentetiktir. Batarya salımı artıracaksa
+    uygulama bunu açıkça söyler.</p>
+  </div>
+  <div class="box">
+    <h3>Dosyalar</h3>
+    <p><span class="file">sunshift/</span> (grid, battery, impact, forecast, catalog)&nbsp;
+    <span class="file">tests/</span> &nbsp; <span class="file">data/raw/</span> &nbsp; <span class="file">index.html</span> (stlite)</p>
+    <p class="muted">ATAK-1, TA-1 Temiz Enerji Dönüşümü</p>
+  </div>
+</footer>
+</body>
+</html>

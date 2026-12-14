@@ -23,6 +23,7 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
 | 15 | ChatGPT (görsel üretimi) | Logo tasarımı |
 | 16 | ChatGPT | Yarışma sunumunun hazırlanması ve güncellenmesi |
 | 17 | Claude Code (Opus 5.5) | Yükleme ekranı ve batarya çizimleri |
+| 18 | Claude Code (Opus 5.5) | Yazılımın nasıl çalıştığını gösteren tek sayfa (PDF) |
 
 ## 1. Fikir araştırması
 - **Araç:** Google Gemini (ek olarak şartname PDF'i ve hackathon MCP dosyası verildi)
@@ -257,4 +258,13 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
   - `index.html`: uygulama çizilene kadar ekranda kalan bir yükleme perdesi. Geçen süreyi saniye saniye, o anki aşamayı (Python indiriliyor, veri okunuyor, model eğitiliyor…) ve bir ilerleme çubuğu gösteriyor; 4 dakikayı geçerse sayfayı yenilemeyi öneriyor.
   - Önerilen batarya bir kartla gösteriliyor: önerilen adet kadar batarya kabini ya da modül yan yana çiziliyor (ör. 4 × kabin = 4 çizim).
 - **Doğrulama / değişiklik:** Üretici ürün fotoğrafları telifli olduğu ve yarışma kuralları telifli marka kullanımını ve ticari tanıtımı yasakladığı için fotoğraf yerine takımın kendi SVG çizimleri kullanıldı; kartta "temsilî çizim, ürün fotoğrafı değildir" yazıyor. Streamlit'in HTML filtresi satır içi SVG'yi sildiği için çizim resim olarak gömüldü. Yükleme perdesi, GitHub Pages ile aynı şekilde yerel statik sunucuda denendi; ekran görüntüleriyle kontrol edildi.
+
+## 18. Yazılımın nasıl çalıştığını gösteren tek sayfa
+- **Araç:** Claude Code (Claude Opus 5.5)
+- **Prompt:**
+
+> Projenin yazılımının nasıl çalıştığını gösteren bir tasarım oluştur (PDF gibi, sen seç).
+
+- **Çıktı özeti:** `docs/mimari.html` dosyasından üretilen tek sayfalık A4 PDF (`docs/mimari.pdf`) ve PNG (`docs/figures/mimari.png`): Girdiler → Veri hazırlama → Model ve hesap → Uygulama akışı, doğrulama ve dürüstlük kuralları.
+- **Doğrulama:** Sayfadaki her bilgi kaynak koddaki ilgili modülle (grid, battery, forecast, impact, catalog, app) ve testlerle karşılaştırıldı; ilk çıktıda metin taşması görülüp yazı boyutu küçültüldü, son hâl ekran görüntüsüyle kontrol edildi.
 

@@ -23,6 +23,10 @@ Türkiye'de akşam saatlerinde fosil yakıtlı üretim öğleye göre artıyor. 
 7. **Batarya modeli önerisi:** Hesaplanan kapasite ve güce uyan ticari ürünü ve adedini önerir (ör. "2 × Huawei LUNA2000-215-2S10"), fazla kapasiteyi ve o modelle gerçek yatırımı gösterir. Katalogda yalnızca teknik verisi üreticinin sayfasından doğrulanan ürünler var; örnektir, tavsiye değildir.
 8. Batarya salımı artıracaksa bunu açıkça söyler.
 
+Yazılımın nasıl çalıştığı tek sayfada: [docs/mimari.pdf](docs/mimari.pdf)
+
+![SunShift nasıl çalışır](docs/figures/mimari.png)
+
 Formül: `Kapasite = akşam enerjisi × karşılama oranı / (DoD × √verim)`
 
 Deneme dosyaları (`data/ornek/`, ayrıntı: [data/ornek/README.md](data/ornek/README.md)):
