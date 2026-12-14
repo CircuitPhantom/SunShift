@@ -57,7 +57,7 @@ def features(times: pd.Series, trend: bool, frozen_at: pd.Timestamp | None = Non
 
 @dataclass
 class GridModel:
-    models: dict[str, Ridge]
+    models: dict[bool, Ridge]   # True: trendli hedefler, False: mevsimsel hedefler (çok çıktılı)
     fuel_shares: pd.DataFrame   # index (ay, saat), sütunlar FOSSIL, satır toplamı 1
     trained_until: pd.Timestamp
 
@@ -66,11 +66,9 @@ def train(df: pd.DataFrame, until: pd.Timestamp | None = None) -> GridModel:
     d = df[(df["time"] >= TRAIN_FROM) & ~df["is_forecast"]]
     if until is not None:
         d = d[d["time"] < until]
-    models = {}
-    for trend, targets in ((True, TREND_TARGETS), (False, SEASONAL_TARGETS)):
-        X = features(d["time"], trend)
-        for col in targets:
-            models[col] = Ridge(alpha=1.0).fit(X, d[col].to_numpy())
+    # Aynı özellikleri kullanan hedefler tek çok çıktılı modelde eğitilir (aynı sonuç, daha hızlı).
+    models = {trend: Ridge(alpha=1.0).fit(features(d["time"], trend), d[targets].to_numpy())
+              for trend, targets in ((True, TREND_TARGETS), (False, SEASONAL_TARGETS))}
     last = d[d["time"] > d["time"].max() - pd.Timedelta(days=365)]
     fuel = last.groupby(["month", "hour"])[FOSSIL].sum()
     shares = fuel.div(fuel.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
@@ -91,14 +89,13 @@ def predict(m: GridModel, times: pd.Series, hydro_factor: float = 1.0,
     times = pd.Series(pd.DatetimeIndex(times), name="time")
     out = pd.DataFrame({"time": times})
     for trend, targets in ((True, TREND_TARGETS), (False, SEASONAL_TARGETS)):
-        X = features(times, trend)
-        for col in targets:
-            out[col] = m.models[col].predict(X)
+        out[targets] = m.models[trend].predict(features(times, trend))
     if growth == "target":
-        X0 = features(times, True, frozen_at=m.trained_until)
+        frozen = pd.DataFrame(m.models[True].predict(features(times, True, frozen_at=m.trained_until)),
+                              columns=TREND_TARGETS)
         ratio = capacity_gw(times) / capacity_gw([m.trained_until])[0]
         for col in VARIABLE_RE:
-            out[col] = m.models[col].predict(X0).clip(min=0) * ratio
+            out[col] = frozen[col].clip(lower=0).to_numpy() * ratio
     nonneg = [c for c in TREND_TARGETS + SEASONAL_TARGETS if c != "international"]
     out[nonneg] = out[nonneg].clip(lower=0)
     out[HYDRO] = out[HYDRO] * hydro_factor

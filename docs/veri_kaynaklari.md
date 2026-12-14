@@ -9,6 +9,10 @@
 
 | 2035 güneş + rüzgâr hedefi: 120 GW (Enerji ve Tabii Kaynaklar Bakanı A. Bayraktar) | https://www.dha.com.tr/politika/bakan-bayraktar-2035-yilina-kadar-ruzgar-ve-gunes-enerjisi-kapasitemizi-120-gwa-cikarmayi-hedefliyoruz-2862941 | Haber metni | "Resmî 2035 hedefi" senaryosu |
 | Mart 2026 kurulu güç: güneş 26.339 MW, rüzgâr 15.066 MW (AA Enerji) | https://www.aa.com.tr/tr/enerjiterminali/genel/turkiyenin-120-gigavatlik-gunes-ve-ruzgar-enerjisi-hedefi-guvenlik-odakli-enerji-inovasyonunu-destekliyor/55524 | Haber metni | Senaryonun başlangıç noktası |
+| Building Data Genome Project 2 (Miller ve ark.) | https://github.com/buds-lab/building-data-genome-project-2 | CC BY-SA 4.0 | Gerçek ölçümlü deneme profilleri (okul, ofis, 8 konut), 2017, `data/ornek/` |
+| Huawei LUNA2000-215-2S10: 215 kWh, 108 kW, LFP | https://solar.huawei.com/za/products/LUNA2000-215-Series/specs/ | Üretici teknik verisi | Batarya modeli önerisi |
+| Huawei LUNA2000-241-2S1: 241 kWh, 108 kW, LFP | https://solar.huawei.com/ae-en/products/LUNA2000-215-Series/specs/ | Üretici teknik verisi | Batarya modeli önerisi |
+| Huawei LUNA2000-7/14/21-S1: dizi başına 10,5 kW, LFP | https://solar.huawei.com/tr/products/LUNA2000-7-14-21-S1/ | Üretici teknik verisi | Batarya modeli önerisi (küçük ölçek) |
 | Archivo yazı tipi (Omnibus-Type) | https://fonts.google.com/specimen/Archivo | SIL Open Font License | Arayüz yazı tipi |
 
 **Varsayımlar (ölçüm değildir):**

@@ -14,6 +14,8 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
 | 8 | Claude Code (Opus 5.5) | İnceleme, "batarya kurulmazsa" senaryosu, tasarım |
 | 9 | Claude Code (Opus 5.5) | Güncel veri ve yapay zekâ tahmin modeli |
 | 10 | Claude Code (Opus 5.5) | Maliyet, yeni menü, 2035'e uzatma |
+| 11 | Claude Code (Opus 5.5) | Deneme için gerçek tüketim verisi |
+| 12 | Claude Code (Opus 5.5) | GitHub Pages ve batarya modeli önerisi |
 
 ## 1. Fikir araştırması
 - **Araç:** Google Gemini (ek olarak şartname PDF'i ve hackathon MCP dosyası verildi)
@@ -141,4 +143,30 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
   - Uygulama farklı yıl ve senaryolarla tarayıcıda açılıp ekran görüntüsüyle kontrol edildi; kesilen metrik değerleri ve üst üste binen etiketler düzeltildi.
   - Kontrol sırasında bir yöntem sınırı fark edildi: "yalnız fosil" varsayımı, öğlen fosil üretimi sıfıra yaklaşınca karamsar kalıyor. Bu, uygulamada grafiğin altına ve analize yazıldı.
   - 120 GW'ın güneş/rüzgâr dağılımı resmî kaynakta bulunamadı; bugünkü oranın süreceği varsayıldı ve belgelere yazıldı.
+
+## 11. Deneme için gerçek tüketim verisi
+- **Araç:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Uygulamayı bir teknoloji şirketi, bir okul ve bir mahalle verisiyle denemek
+- **Prompt:**
+
+> Uygulamada kullanılmaya hazır gerçek veriler (veya gerçeğe yakın suni veriler) bul. Bunlar bir teknoloji şirketi, okul ve mahalle olsun. Onlar üzerinden test edeceğim.
+
+- **Çıktı özeti:** Building Data Genome Project 2'den (CC BY-SA 4.0, 1.600'den fazla binanın gerçek saatlik sayaç verisi) 2017 yılı için üç profil üretildi: K-12 okul, gece-gündüz sabit yüklü bir ofis (teknoloji ofisi yerine) ve 8 konut binasının toplamı (mahalle). Yeniden üretme betiği: `scripts/make_test_profiles.py`.
+- **Doğrulama / değişiklik:** Binalar eksik saat oranı (%1'in altında), sıfır kayıt ve gün içi desene göre seçildi. Üç dosya uygulamanın fonksiyonlarıyla ve tarayıcıda yüklenerek denendi. Veri setinde "teknoloji şirketi" etiketi olmadığı için ofis binası seçildi ve bu belgelere yazıldı. Binaların ABD'de olduğu, Türkiye'den farklı iklim ve alışkanlıklar içerdiği `data/ornek/README.md` dosyasında belirtildi.
+
+## 12. GitHub Pages ile kurulumsuz yayın ve batarya modeli önerisi
+- **Araç:** Claude Code (Claude Opus 5.5) + web araması
+- **Amaç:** Uygulamayı indirmeden kullanılabilir yapmak; kapasitenin yanında doğrudan ürün modeli önermek
+- **Prompt:**
+
+> Uygulamayı GitHub Pages ile indirmesiz canlıya çekebilir miyiz? Ayrıca batarya özelliklerinin yanında bir de doğrudan batarya modeli önermesini sağlayabilir miyiz?
+
+- **Çıktı özeti:**
+  - GitHub Pages yalnızca statik dosya sunar; Streamlit ise Python sunucusu ister. Çözüm olarak stlite (Streamlit'i tarayıcıda Pyodide/WebAssembly ile çalıştırır) kullanıldı: kökte `index.html` ve `.nojekyll`.
+  - Tarayıcıda yavaş açıldığı görülünce model eğitimi hızlandırıldı: aynı özellikleri kullanan hedefler tek çok çıktılı Ridge modelinde eğitiliyor (sonuçlar birebir aynı).
+  - `sunshift/catalog.py`: kapasite ve güce uyan ürün ve adet önerisi, fazla kapasite yüzdesi ve o modelle gerçek yatırım.
+- **Doğrulama / değişiklik:**
+  - Ürün verileri üretici sayfalarından doğrulandı (Huawei LUNA2000-215 / 241 / S1). Tesla'nın sitesi otomatik erişime kapalı olduğu, Pomega'nın kW değerleri resmî kaynakta bulunamadığı için bu ürünler kataloğa alınmadı.
+  - Öneri testi: 5 farklı boyutta önerilen ürün hem kapasiteyi hem gücü karşılıyor; 15 testin tamamı geçti.
+  - stlite sürümü yerel statik sunucuyla, GitHub Pages'in yaptığı gibi denendi.
 

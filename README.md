@@ -16,11 +16,14 @@ Türkiye'de akşam saatlerinde fosil yakıtlı üretim öğleye göre artıyor. 
 4. **Batarya kurulmazsa ne olur?** Akşam açığını kapatan fosil santrallerin (doğal gaz, ithal kömür, linyit…) yıllık CO₂e salımını, yakılan yakıtın santralde ısı olarak kaybolan kısmını ve boşa giden güneş fazlasını bataryalı senaryoyla grafikte karşılaştırır.
 5. **Maliyet ve kazanç:** Yatırım, ilk yıl kazancı, batarya ömrü ve yıllık kapasite kaybıyla birikimli kazanç, geri ödeme yılı ve ton CO₂e azaltmanın maliyeti. Sonuç özeti CSV olarak indirilebilir.
 6. **Yapay zekâ tahmini:** Gerçek veri 16.10.2026'da bitiyor. Uygulama açılırken eğitilen bir makine öğrenmesi modeli (scikit-learn Ridge regresyon) 2026'nın kalanını ve 2027–2035'i saatlik olarak tahmin eder. Seçilebilen senaryolar: güneş ve rüzgâr büyümesi (bugünkü eğilim / resmî 2035 hedefi: 120 GW) ve yağış (kurak / normal / yağışlı). Kurumun bataryasız ve bataryalı yıllık CO₂e'si 2035'e kadar karşılaştırılır.
-7. Batarya salımı artıracaksa bunu açıkça söyler.
+7. **Batarya modeli önerisi:** Hesaplanan kapasite ve güce uyan ticari ürünü ve adedini önerir (ör. "2 × Huawei LUNA2000-215-2S10"), fazla kapasiteyi ve o modelle gerçek yatırımı gösterir. Katalogda yalnızca teknik verisi üreticinin sayfasından doğrulanan ürünler var; örnektir, tavsiye değildir.
+8. Batarya salımı artıracaksa bunu açıkça söyler.
 
 Formül: `Kapasite = akşam enerjisi × karşılama oranı / (DoD × √verim)`
 
-Deneme dosyası (**sentetik**, gerçek ölçüm değildir): `data/ornek/ornek_okul_sentetik.csv`
+Deneme dosyaları (`data/ornek/`, ayrıntı: [data/ornek/README.md](data/ornek/README.md)):
+- **Gerçek ölçüm** (Building Data Genome Project 2, ABD, 2017, CC BY-SA 4.0): `okul_gercek_bdg2.csv`, `teknoloji_ofisi_gercek_bdg2.csv`, `mahalle_gercek_bdg2.csv`
+- **Sentetik** (gerçek ölçüm değildir): `ornek_okul_sentetik.csv`
 
 CSV biçimi (saatlik):
 
@@ -63,6 +66,17 @@ Veri `data/raw/` klasöründe hazırdır. Sıfırdan indirmek için: `python scr
 
 Test ve grafikler: `python -m pytest` · `python -m scripts.make_figures`
 
+## Kurulumsuz kullanım (GitHub Pages)
+Uygulama, [stlite](https://github.com/whitphx/stlite) sayesinde Python sunucusu olmadan, tamamen tarayıcıda çalışabilir. Depo kökündeki `index.html` bunu yapar.
+
+1. Depoyu GitHub'a gönderin (depo herkese açık olmalı).
+2. GitHub'da **Settings → Pages → Build and deployment → Source: Deploy from a branch**, dal: `main`, klasör: `/ (root)` seçip kaydedin.
+3. Birkaç dakika sonra uygulama `https://<kullanıcı-adı>.github.io/<depo-adı>/` adresinde açılır.
+
+İlk açılış, Python ve veri tarayıcıya indiği için 1–3 dakika sürebilir. `.nojekyll` dosyası silinmemeli; yoksa GitHub `sunshift/__init__.py` dosyasını yayınlamaz. Yeni bir `.py` veya veri dosyası eklenirse `index.html` içindeki `files` listesine de eklenmelidir.
+
+Daha hızlı açılan alternatif: [Streamlit Community Cloud](https://share.streamlit.io) (ücretsiz). GitHub hesabıyla giriş yapıp depoyu ve `app.py` dosyasını seçmek yeterli.
+
 ## Ekran görüntüsü
 Sentetik deneme dosyasıyla:
 
@@ -86,4 +100,4 @@ Ayrıntı: [YZ Kullanım Beyanı](docs/yz_kullanim_beyani.md), [Prompt Book](doc
 - Gelecek: EPİAŞ API ile otomatik güncelleme, sıcaklık ve yağış verisiyle tahmin, PV boyutlandırma.
 
 ## Lisans
-Kod: MIT · Veri: CC BY-SA 4.0 (Kaggle), CC BY 4.0 (Zenodo)
+Kod: MIT · Veri: CC BY-SA 4.0 (Kaggle, BDG2), CC BY 4.0 (Zenodo)

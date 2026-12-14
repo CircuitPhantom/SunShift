@@ -5,6 +5,7 @@ import streamlit as st
 from sunshift.battery import (ROOFTOP_PV_EF, annual_saving_tl, average_use, cash_flow,
                               daily_co2_saving_kg, daily_evening_load, payback_years, read_load,
                               size_battery)
+from sunshift.catalog import recommend
 from sunshift.forecast import backtest, extend, train
 from sunshift.grid import (EVENING_HOURS, MIDDAY_HOURS, fossil_gap_by_year, hourly_profile,
                            load_grid, mix_intensity, window_intensity, window_mix)
@@ -330,6 +331,28 @@ c[2].metric("Yıllık CO₂e azalması" if co2 >= 0 else "Yıllık CO₂e artı�
             help="Bataryalı senaryonun bataryasız senaryoya göre farkı.")
 c[3].metric("Yatırım", f"{tr(bat.nominal_kwh * cost / 1e6, 2)} mn TL",
             help="Kapasite × kurulum dahil batarya fiyatı.")
+options = recommend(bat.nominal_kwh, bat.power_kw)
+if options.empty:
+    st.info("Bu boyuta uyan bir katalog ürünü yok; tedarikçiden özel teklif alın.")
+else:
+    best = options.iloc[0]
+    st.markdown(
+        f'<div class="ss-verdict">Önerilen model: <strong>{best["Adet"]} × {best["Model"]}</strong>, '
+        f'toplam {tr(best["Toplam kWh"])} kWh ve {tr(best["Toplam kW"])} kW. Hesaplanan ihtiyaçtan '
+        f'%{tr(best["Fazla kapasite (%)"])} büyük; bu modelle yatırım yaklaşık '
+        f'<strong>{tr(best["Toplam kWh"] * cost / 1e6, 2)} milyon TL</strong>.</div>',
+        unsafe_allow_html=True)
+    with st.expander("Diğer seçenekler ve ürün kaynakları"):
+        st.dataframe(options, hide_index=True, width="stretch",
+                     column_config={
+                         "Kaynak": st.column_config.LinkColumn("Kaynak", display_text="Üretici sayfası"),
+                         "Toplam kWh": st.column_config.NumberColumn(format="%.0f"),
+                         "Toplam kW": st.column_config.NumberColumn(format="%.0f"),
+                         "Fazla kapasite (%)": st.column_config.NumberColumn(format="%.0f")})
+        st.caption("Yalnızca teknik verisi üreticinin sayfasından doğrulanabilen ürünler listelenir. "
+                   "Örnek ürünlerdir, tavsiye değildir; fiyat ve uygunluk için tedarikçiden teklif "
+                   "alın. Fazla kapasite yüksekse \"Akşam tüketiminin ne kadarı bataryadan "
+                   "gelsin?\" ayarını düşürmeyi deneyin.")
 if co2 < 0:
     st.warning(f"{period} döneminde öğle elektriği ({tr(i_mid)} gCO₂e/kWh) akşamdan "
                f"({tr(i_eve)} gCO₂e/kWh) temiz değil. Şebekeden şarj edilen batarya salımı "

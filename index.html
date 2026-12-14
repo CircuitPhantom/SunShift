@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SunShift</title>
+  <meta name="description" content="Güneş battıktan sonraki fosil pik saatleri için batarya boyutlandırma." />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css" />
+  <style>
+    body { margin: 0; background: #F1F3F6; color: #172033;
+      font-family: Archivo, system-ui, sans-serif; }
+    #loading { max-width: 34rem; margin: 18vh auto 0; padding: 0 1.5rem; }
+    #loading h1 { font-size: 2.6rem; margin: 0 0 .6rem; font-stretch: 125%; }
+    #loading p { color: #5A6478; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="loading">
+      <h1>SunShift</h1>
+      <p>Uygulama tarayıcınızda hazırlanıyor. Python, veri (13 MB) ve tahmin modeli
+      yüklendiği için ilk açılış 30–90 saniye sürebilir; sonraki açılışlar daha hızlıdır.</p>
+    </div>
+  </div>
+  <!-- Streamlit uygulamasını sunucusuz, tarayıcıda (Pyodide/WebAssembly) çalıştırır: stlite -->
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+    mount(
+      {
+        requirements: ["pandas", "numpy", "plotly", "scikit-learn"],
+        entrypoint: "app.py",
+        files: {
+        "app.py": { url: "./app.py" },
+        "sunshift/__init__.py": { url: "./sunshift/__init__.py" },
+        "sunshift/grid.py": { url: "./sunshift/grid.py" },
+        "sunshift/battery.py": { url: "./sunshift/battery.py" },
+        "sunshift/impact.py": { url: "./sunshift/impact.py" },
+        "sunshift/forecast.py": { url: "./sunshift/forecast.py" },
+        "sunshift/catalog.py": { url: "./sunshift/catalog.py" },
+        "data/raw/full_data.csv": { url: "./data/raw/full_data.csv" },
+        "data/raw/epias_2022_2026.csv": { url: "./data/raw/epias_2022_2026.csv" },
+        "data/ornek/ornek_okul_sentetik.csv": { url: "./data/ornek/ornek_okul_sentetik.csv" }
+        },
+        streamlitConfig: {
+          "browser.gatherUsageStats": false,
+          "theme.base": "light",
+          "theme.primaryColor": "#3B3A8F",
+          "theme.backgroundColor": "#F1F3F6",
+          "theme.secondaryBackgroundColor": "#E3E7EE",
+          "theme.textColor": "#172033",
+          "theme.borderColor": "#CDD4DF",
+          "theme.showWidgetBorder": true,
+          "theme.baseRadius": "0.3rem",
+          "theme.font": "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap, sans-serif",
+          "theme.headingFont": "Archivo, sans-serif",
+          "theme.metricValueFontWeight": 650,
+          "theme.metricValueFontSize": "2rem",
+          "theme.headingFontWeights": [
+                    800,
+                    750,
+                    700,
+                    650,
+                    600,
+                    600
+          ],
+          "theme.sidebar.backgroundColor": "#E6E9F1",
+          "theme.sidebar.secondaryBackgroundColor": "#F6F7FA",
+          "client.toolbarMode": "viewer"
+        },
+      },
+      document.getElementById("root"),
+    );
+  </script>
+</body>
+</html>

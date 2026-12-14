@@ -128,3 +128,12 @@ def test_target_growth_scenario_has_more_renewables():
     t35, g35 = trend[trend.year == 2035], target[target.year == 2035]
     assert g35.wind.mean() > t35.wind.mean()
     assert g35.fossil_MWh.sum() < t35.fossil_MWh.sum()
+
+
+def test_recommend_meets_capacity_and_power():
+    from sunshift.catalog import recommend
+    for kwh, kw in [(15, 5), (134, 36), (248, 65), (807, 173), (3080, 689)]:
+        r = recommend(kwh, kw)
+        assert not r.empty
+        assert (r["Toplam kWh"] >= kwh).all() and (r["Toplam kW"] >= kw).all()
+    assert recommend(15, 5).iloc[0]["Adet"] == 1
