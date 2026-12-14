@@ -77,7 +77,7 @@ Uygulama, [stlite](https://github.com/whitphx/stlite) sayesinde Python sunucusu 
 2. GitHub'da **Settings → Pages → Build and deployment → Source: Deploy from a branch**, dal: `main`, klasör: `/ (root)` seçip kaydedin.
 3. Birkaç dakika sonra uygulama `https://<kullanıcı-adı>.github.io/<depo-adı>/` adresinde açılır.
 
-İlk açılış, Python ve veri tarayıcıya indiği için 1–3 dakika sürebilir. `.nojekyll` dosyası silinmemeli; yoksa GitHub `sunshift/__init__.py` dosyasını yayınlamaz. Yeni bir `.py` veya veri dosyası eklenirse `index.html` içindeki `files` listesine de eklenmelidir.
+İlk açılış, Python ve veri tarayıcıya indiği için 1–2 dakika sürebilir; bu sırada ekranda geçen süre ve hangi aşamada olunduğu gösterilir. `.nojekyll` dosyası silinmemeli; yoksa GitHub `sunshift/__init__.py` dosyasını yayınlamaz. Yeni bir `.py` veya veri dosyası eklenirse `index.html` içindeki `files` listesine de eklenmelidir.
 
 Daha hızlı açılan alternatif: [Streamlit Community Cloud](https://share.streamlit.io) (ücretsiz). GitHub hesabıyla giriş yapıp depoyu ve `app.py` dosyasını seçmek yeterli.
 

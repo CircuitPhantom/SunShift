@@ -8,7 +8,7 @@ import streamlit as st
 from sunshift.battery import (ROOFTOP_PV_EF, annual_saving_tl, average_use, cash_flow,
                               daily_co2_saving_kg, daily_evening_load, payback_years, read_load,
                               size_battery)
-from sunshift.catalog import recommend
+from sunshift.catalog import illustration, recommend
 from sunshift.forecast import backtest, extend, train
 from sunshift.grid import (EVENING_HOURS, MIDDAY_HOURS, fossil_gap_by_year, hourly_profile,
                            load_grid, mix_intensity, window_intensity, window_mix)
@@ -55,6 +55,14 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem) !important; }
 .ss-ramp { width: 9rem; height: .55rem; border-radius: 2px;
   background: linear-gradient(90deg, #E2E5F1, #23225C); }
 [data-testid="stMetric"] { border-top: 3px solid #3B3A8F; padding-top: .6rem; }
+.ss-product { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; margin: .6rem 0 1rem;
+  padding: 1.4rem 1.6rem; background: #FFFFFF; border: 1px solid #D9DEE6; border-left: 6px solid #F2A600;
+  border-radius: .5rem; }
+.ss-product > div:last-child { flex: 1 1 22rem; max-width: 60ch; line-height: 1.55; }
+.ss-product p { margin: 0 0 .4rem; }
+.ss-art img { max-width: min(100%, 720px); height: 140px; width: auto; display: block; margin-bottom: .4rem; }
+.ss-pname { font-size: 1.3rem; font-weight: 750; font-stretch: 112%; }
+.ss-cap { color: #5A6478; font-size: .85rem; }
 .ss-verdict { max-width: 68ch; font-size: 1.08rem; line-height: 1.55; }
 </style>""")
 
@@ -343,19 +351,23 @@ if options.empty:
     st.info("Bu boyuta uyan bir katalog ürünü yok; tedarikçiden özel teklif alın.")
 else:
     best = options.iloc[0]
-    st.markdown(
-        f'<div class="ss-verdict">Önerilen model: <strong>{best["Adet"]} × {best["Model"]}</strong>, '
-        f'toplam {tr(best["Toplam kWh"])} kWh ve {tr(best["Toplam kW"])} kW. Hesaplanan ihtiyaçtan '
-        f'%{tr(best["Fazla kapasite (%)"])} büyük; bu modelle yatırım yaklaşık '
-        f'<strong>{tr(best["Toplam kWh"] * cost / 1e6, 2)} milyon TL</strong>.</div>',
-        unsafe_allow_html=True)
+    st.html(
+        f'<div class="ss-product"><div class="ss-art"><img alt="{best["Adet"]} adet batarya birimi, temsilî çizim" '
+        f'src="data:image/svg+xml;base64,{base64.b64encode(illustration(best["Tür"], int(best["Adet"])).encode()).decode()}">'
+        f'<p class="ss-cap">Temsilî çizim, ürün fotoğrafı değildir. Her şekil bir birim.</p></div>'
+        f'<div><p class="ss-pname">{best["Adet"]} × {best["Model"]}</p>'
+        f'<p>Toplam <strong>{tr(best["Toplam kWh"])} kWh</strong> ve <strong>{tr(best["Toplam kW"])} kW'
+        f'</strong>. Hesaplanan ihtiyaçtan %{tr(best["Fazla kapasite (%)"])} büyük. Bu modelle '
+        f'yatırım yaklaşık <strong>{tr(best["Toplam kWh"] * cost / 1e6, 2)} milyon TL</strong>.</p>'
+        f'<p class="ss-cap">Önerilen örnek model; uygun: {best["Ölçek"].lower()}.</p></div></div>')
     with st.expander("Diğer seçenekler ve ürün kaynakları"):
         st.dataframe(options, hide_index=True, width="stretch",
                      column_config={
                          "Kaynak": st.column_config.LinkColumn("Kaynak", display_text="Üretici sayfası"),
                          "Toplam kWh": st.column_config.NumberColumn(format="%.0f"),
                          "Toplam kW": st.column_config.NumberColumn(format="%.0f"),
-                         "Fazla kapasite (%)": st.column_config.NumberColumn(format="%.0f")})
+                         "Fazla kapasite (%)": st.column_config.NumberColumn(format="%.0f"),
+                         "Tür": None})
         st.caption("Yalnızca teknik verisi üreticinin sayfasından doğrulanabilen ürünler listelenir. "
                    "Örnek ürünlerdir, tavsiye değildir; fiyat ve uygunluk için tedarikçiden teklif "
                    "alın. Fazla kapasite yüksekse \"Akşam tüketiminin ne kadarı bataryadan "

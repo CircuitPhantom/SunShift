@@ -22,6 +22,7 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
 | 14 | Claude Code (Opus 5.5) | Başka bir YZ incelemesinin kontrolü ve teslim hazırlığı |
 | 15 | ChatGPT (görsel üretimi) | Logo tasarımı |
 | 16 | ChatGPT | Yarışma sunumunun hazırlanması ve güncellenmesi |
+| 17 | Claude Code (Opus 5.5) | Yükleme ekranı ve batarya çizimleri |
 
 ## 1. Fikir araştırması
 - **Araç:** Google Gemini (ek olarak şartname PDF'i ve hackathon MCP dosyası verildi)
@@ -245,4 +246,15 @@ Projede kullanılan önemli promptlar, kullanıldıkları sırayla. Promptlar ya
   - Batarya şebekeden şarj edildiğinde karbon salımının artabileceği ve örnek yatırımın 15 yıllık senaryoda kendini tam geri ödemediği açıkça belirtildi; varsayımsal kazançlar gerçek yatırım sonucu olarak sunulmadı.
   - Kullanıcının verdiği resmî problem cümlesi konuşmacı notlarına tam olarak aktarıldı, slaytta anlamı korunarak kısaltıldı.
   - PowerPoint dışa aktarıldı, PDF'e dönüştürüldü, beş sayfa ayrı ayrı görüntülenerek Türkçe karakterler, metin taşmaları ve yerleşim denetlendi. İlk sayfanın önceki sürümle aynı göründüğü, iki renderın aynı olmasıyla doğrulandı. Konuşma süresi bir planlamadır; gerçek süre sunucunun konuşma hızına bağlıdır.
+
+## 17. Yükleme ekranı ve batarya çizimleri
+- **Araç:** Claude Code (Claude Opus 5.5)
+- **Prompt:**
+
+> GitHub Pages'de şu an ilk çok kısa süreliğine yüklendiği yazıyor, sonra siyah ekranda yükleniyor. Dondu hissini kaldırmak için yüklendiğini ve uzun sürdüğünü hep belirt. Ayrıca siteyi biraz daha görsel olarak çekici yap; örnek bataryalara fotoğraf ekleyerek başlayabilirsin.
+
+- **Çıktı özeti:**
+  - `index.html`: uygulama çizilene kadar ekranda kalan bir yükleme perdesi. Geçen süreyi saniye saniye, o anki aşamayı (Python indiriliyor, veri okunuyor, model eğitiliyor…) ve bir ilerleme çubuğu gösteriyor; 4 dakikayı geçerse sayfayı yenilemeyi öneriyor.
+  - Önerilen batarya bir kartla gösteriliyor: önerilen adet kadar batarya kabini ya da modül yan yana çiziliyor (ör. 4 × kabin = 4 çizim).
+- **Doğrulama / değişiklik:** Üretici ürün fotoğrafları telifli olduğu ve yarışma kuralları telifli marka kullanımını ve ticari tanıtımı yasakladığı için fotoğraf yerine takımın kendi SVG çizimleri kullanıldı; kartta "temsilî çizim, ürün fotoğrafı değildir" yazıyor. Streamlit'in HTML filtresi satır içi SVG'yi sildiği için çizim resim olarak gömüldü. Yükleme perdesi, GitHub Pages ile aynı şekilde yerel statik sunucuda denendi; ekran görüntüleriyle kontrol edildi.
 
